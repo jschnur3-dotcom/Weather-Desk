@@ -150,7 +150,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .rctl{display:flex;align-items:center;gap:10px;flex:1;max-width:500px}
 @media(max-width:600px){.rctl{flex:1 1 100%;max-width:none}}
 .rctl input{flex:1;accent-color:var(--acc);min-height:44px}
-.rctl button{width:48px;padding:0}
+.rctl button{width:48px;padding:0;display:inline-grid;place-items:center}
+@media(max-width:600px){.rctl{gap:6px}.rctl button{width:42px}#radar #rtime{min-width:0;font-size:14px}}
 #rtime{min-width:6.5em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #map{height:440px;border-radius:12px;overflow:hidden;background:var(--line);z-index:0}
 .rleg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;font-size:14px;color:var(--mute)}
@@ -181,7 +182,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 @media(max-width:600px){#map{height:340px}.rleg i{width:110px}}
 </style>
 <section class="card" id="radar"><div class="rhead"><h2>Radar</h2>
-  <div class="rctl" id="rctl"><button id="rplay" aria-label="Pause radar loop">❚❚</button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar time"><span id="rtime">Latest</span></div></div>
+  <div class="rctl" id="rctl"><button id="rfirst" aria-label="First frame" title="First frame"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="5" width="2.6" height="14" rx="1" fill="currentColor"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg></button><button id="rplay" aria-label="Pause radar loop">❚❚</button><button id="rlast" aria-label="Last frame" title="Last frame"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5.5v13L15 12z" fill="currentColor"/><rect x="16.4" y="5" width="2.6" height="14" rx="1" fill="currentColor"/></svg></button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar time"><span id="rtime">Latest</span></div></div>
   <div class="layers"><div class="seg" id="rmode" role="group" aria-label="Radar time range"><button data-m="past">Past hour</button><button data-m="f6">Next 6 h</button><button data-m="f18">Next 18hr</button></div>
     <label class="tog" id="hrwrap"><input type="checkbox" id="hires"> High-res when zoomed in</label></div>
   <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><span class="small mute">SPC outlook on map</span>
@@ -747,6 +748,8 @@ function setPlay(on){
 $('rmode').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.dataset.m==rmode)return;rmode=b.dataset.m;store.set('wd.rmode',rmode);playing=!reduced;buildRadar()};
 $('hires').onchange=e=>{hires=e.target.checked;store.set('wd.hires',hires);buildRadar()};
 $('rplay').onclick=()=>setPlay(!playing);
+$('rfirst').onclick=()=>{setPlay(false);showFrame(0)};
+$('rlast').onclick=()=>{setPlay(false);showFrame(Math.max(0,radarLayers.length-1))};
 $('rslide').oninput=e=>{setPlay(false);showFrame(+e.target.value)};
 // All active watches, warnings and advisories in view, from NOAA's hazard map service (zone/county areas + storm-drawn polygons)
 const WWA='https://mapservices.weather.noaa.gov/eventdriven/rest/services/WWA/watch_warn_adv/MapServer';
