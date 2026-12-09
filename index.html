@@ -168,7 +168,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .hzl{display:flex;flex-wrap:wrap;gap:4px 12px;flex-basis:100%}.hz{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.hz i{width:14px;height:14px;border-radius:3px;border:1px solid #0003;display:inline-block}
 .rleg.pt .dbz{display:none}
 .ptkey{display:none;flex-basis:100%}.rleg.pt .ptkey{display:block}
-.ptkey img{display:block;max-width:100%;height:auto;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+.ptkey{gap:6px 18px;align-items:center}.rleg.pt .ptkey{display:flex;flex-wrap:wrap}
+.pk{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.pk b{font-weight:500;color:var(--ink);min-width:6.6em}.pk i{display:inline-block;width:120px;height:10px;border-radius:5px;border:1px solid #0002}.pkn{font-size:13px}
+@media(max-width:600px){.pk i{width:90px}}
 .seg button{white-space:nowrap}
 @media(max-width:600px){.seg button{min-width:0;padding:0 10px}}
 .olk{display:inline-flex;gap:4px;flex-wrap:wrap}.olk b{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:600;font-size:12px;color:#222}
@@ -181,13 +183,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <section class="card" id="radar"><div class="rhead"><h2>Radar</h2>
   <div class="rctl" id="rctl"><button id="rplay" aria-label="Pause radar loop">❚❚</button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar time"><span id="rtime">Latest</span></div></div>
   <div class="layers"><div class="seg" id="rmode" role="group" aria-label="Radar time range"><button data-m="past">Past hour</button><button data-m="f6">Next 6 h</button><button data-m="f18">Full run</button></div>
-    <label class="tog" id="ptwrap" hidden><input type="checkbox" id="ptype"> Show precip type</label>
     <label class="tog" id="hrwrap"><input type="checkbox" id="hires"> High-res when zoomed in</label></div>
   <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><span class="small mute">SPC outlook on map</span>
     <div class="seg" id="olseg" role="group" aria-label="SPC outlook overlay"><button data-d="0">Off</button><button data-d="1">Day 1</button><button data-d="2">Day 2</button><button data-d="3">Day 3</button></div>
     <label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label></div>
   <div id="map" role="region" aria-label="Radar map"></div>
-  <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey"><img src="https://mesonet.agron.iastate.edu/GIS/legends/REFP.png" alt="Precipitation type color key: rain, snow, freezing rain and sleet from light to heavy" loading="lazy"></span><span><span class="w md"></span>Mesoscale discussion</span><span id="ollegend"></span><span id="hazlegend" class="hzl"></span></div>
+  <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span><span class="w md"></span>Mesoscale discussion</span><span id="ollegend"></span><span id="hazlegend" class="hzl"></span></div>
   <p class="small mute" id="rnote" style="margin:8px 0 0">Quality-controlled radar (clutter removed) for about the last hour. Hover a county for its name; scroll-zoom works after you click the map.</p></section>
 
 <style>
@@ -694,7 +695,7 @@ function pickSite(){
 let siteT=null;
 function siteCheck(){clearTimeout(siteT);siteT=setTimeout(()=>{if(rmode=='past'&&pickSite()!=radarSrc)buildRadar()},350)}
 // Radar modes: past hour (NOAA MRMS observed) or future (HRRR model simulated radar via Iowa Environmental Mesonet)
-let rmode=store.get('wd.rmode','past'),ptype=store.get('wd.ptype',false),labels=[],holdAt=0,buildSeq=0;
+let rmode=store.get('wd.rmode','past'),ptype=true,labels=[],holdAt=0,buildSeq=0;
 const IEM='https://mesonet.agron.iastate.edu';
 const clock=t=>{const d=new Date(t),same=d.toDateString()==new Date().toDateString();return d.toLocaleString([],same?{hour:'numeric',minute:'2-digit'}:{weekday:'short',hour:'numeric',minute:'2-digit'})};
 const ahead=ms=>{const m=Math.max(0,Math.round(ms/300000)*5);if(m<10)return 'next';const h=Math.floor(m/60),r=m%60;return '+'+(h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'')};
@@ -723,7 +724,7 @@ async function buildRadar(){
     layers=fs.map(f=>L.tileLayer(`${IEM}/cache/tile.py/1.0.0/hrrr::${prod}-F${String(f).padStart(4,'0')}-0/{z}/{x}/{y}.png?v=${v}`,{maxNativeZoom:7}));radarSrc='';
     lab=fs.map(f=>{const t=base+f*60000;return clock(t)+' · '+ahead(t-now)});
     frame=holdAt=0;
-    note=`Future radar is the HRRR computer model’s simulated radar${init?`, run from ${clock(init)}`:''}. It shows the likely pattern and timing, not exact storm positions; trust warnings and the NWS forecast over it.${ptype?' Colors show precipitation type: rain, snow, freezing rain and sleet each have their own shades.':''}`;
+    note=`Future radar is the HRRR computer model’s simulated radar${init?`, run from ${clock(init)}`:''}. It shows the likely pattern and timing, not exact storm positions; trust warnings and the NWS forecast over it.${ptype?' Colors show precipitation type; see the key below.':''}`;
   }
   radarLayers.forEach(l=>map.removeLayer(l));
   radarLayers=layers.map((l,i)=>{l.setOpacity(i==frame?.8:0);l.setZIndex(10+i);return l.addTo(map)});
@@ -731,7 +732,7 @@ async function buildRadar(){
   $('rslide').max=layers.length-1;$('rctl').hidden=layers.length<2;
   $('rnote').textContent=note+' Hover a county for its name; scroll-zoom works after you click the map.';
   document.querySelectorAll('#rmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==rmode));
-  $('ptwrap').hidden=rmode=='past';$('ptype').checked=ptype;$('hrwrap').hidden=rmode!='past';$('hires').checked=hires;
+  $('hrwrap').hidden=rmode!='past';$('hires').checked=hires;
   $('rleg').classList.toggle('pt',rmode!='past'&&ptype);
   showFrame(frame);setPlay(playing&&layers.length>1);
 }
@@ -744,7 +745,6 @@ function setPlay(on){
   rtick=setInterval(()=>{const n=radarLayers.length;if(n<2)return;if(frame==holdAt&&hold++<3)return;hold=0;showFrame((frame+1)%n)},rmode=='past'?500:650);
 }
 $('rmode').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b||b.dataset.m==rmode)return;rmode=b.dataset.m;store.set('wd.rmode',rmode);playing=!reduced;buildRadar()};
-$('ptype').onchange=e=>{ptype=e.target.checked;store.set('wd.ptype',ptype);buildRadar()};
 $('hires').onchange=e=>{hires=e.target.checked;store.set('wd.hires',hires);buildRadar()};
 $('rplay').onclick=()=>setPlay(!playing);
 $('rslide').oninput=e=>{setPlay(false);showFrame(+e.target.value)};
