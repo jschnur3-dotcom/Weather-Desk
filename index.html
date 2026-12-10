@@ -93,7 +93,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <style>
 .alerts{display:grid;gap:8px;margin-bottom:16px}
 .alert{border-radius:12px;color:#fff;background:var(--adv);overflow:hidden}
-.alert.temg{background:repeating-linear-gradient(135deg,#FF00FF 0 18px,#7A00A8 18px 36px)!important}
 .alert.temg summary,.am-head.temg{text-shadow:0 1px 3px #0009}
 .alert.temg .body{background:#00000040}
 .alert.lt .body{background:#ffffff73}
@@ -257,7 +256,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .alert.lt .more{background:#ffffff8c;border-color:#0003}
 @media(max-width:600px){.am{padding:0;place-items:end stretch}.am-card{border-radius:16px 16px 0 0;max-height:92vh}.am-times{grid-template-columns:minmax(0,1fr)}}
 </style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="torEm" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(45)"><rect width="14" height="14" fill="#FF00FF"/><rect width="7" height="14" fill="#7A00A8"/></pattern></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="torEm" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(45)"><rect width="14" height="14" fill="#FF00FF"/><rect width="7" height="14" fill="#7A00A8"/></pattern><pattern id="ffEm" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(45)"><rect width="14" height="14" fill="#00BFFF"/><rect width="7" height="14" fill="#0033AA"/></pattern><pattern id="svrDs" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(45)"><rect width="14" height="14" fill="#FF6600"/><rect width="7" height="14" fill="#B30000"/></pattern></defs></svg>
 <div class="am" id="amodal" hidden><div class="am-card" role="dialog" aria-modal="true" aria-labelledby="am-t">
   <div class="am-head" id="am-head"><div><h3 id="am-t">Alert</h3><div class="sub" id="am-sub"></div></div><button class="am-x" id="am-x" aria-label="Close">×</button></div>
   <div class="am-tabs" id="am-tabs"></div>
@@ -387,29 +386,50 @@ async function alertsFor(l){
   }catch(e){return {error:true}}
 }
 const tier=e=>/Warning|Emergency/.test(e)?'Warning':/Watch/.test(e)?'Watch':'Advisory';
-// ---- Tornado warning levels, from the tags the NWS puts on every tornado warning ----
-// tornadoDetection: RADAR INDICATED or OBSERVED; tornadoDamageThreat: CONSIDERABLE (PDS) or CATASTROPHIC (Tornado Emergency)
-const TOR={'Tornado Emergency':'#FF00FF','PDS Tornado Warning':'#FF00FF','Tornado Warning – Observed':'#8B0000','Tornado Warning – Radar Indicated':'#FF0000'};
-const TOR_STRIPE='repeating-linear-gradient(135deg,#FF00FF 0 6px,#7A00A8 6px 12px)';
+// ---- Warning levels, from the tags the NWS puts on tornado, severe thunderstorm and flash flood warnings ----
+// tornadoDetection / flashFloodDetection: RADAR INDICATED or OBSERVED
+// tornadoDamageThreat: CONSIDERABLE (PDS) or CATASTROPHIC (Tornado Emergency)
+// thunderstormDamageThreat: CONSIDERABLE or DESTRUCTIVE; flashFloodDamageThreat: CONSIDERABLE or CATASTROPHIC (Flash Flood Emergency)
+const TOR={'Tornado Emergency':'#FF00FF','PDS Tornado Warning':'#FF00FF','Tornado Warning – Observed':'#8B0000','Tornado Warning – Radar Indicated':'#FF0000',
+  'Severe Thunderstorm Warning – Destructive':'#FF6600','Severe Thunderstorm Warning – Considerable':'#FF6600','Severe Thunderstorm Warning':'#FFA500',
+  'Flash Flood Emergency':'#00BFFF','Flash Flood Warning – Considerable':'#00BFFF','Flash Flood Warning – Observed':'#006400','Flash Flood Warning – Radar Indicated':'#2ECC40'};
+// striped levels: [color, stripe color, map pattern id]
+const STRIPE={'Tornado Emergency':['#FF00FF','#7A00A8','torEm'],'Flash Flood Emergency':['#00BFFF','#0033AA','ffEm'],'Severe Thunderstorm Warning – Destructive':['#FF6600','#B30000','svrDs']};
+const stripeBg=(e,w=6)=>`repeating-linear-gradient(135deg,${STRIPE[e][0]} 0 ${w}px,${STRIPE[e][1]} ${w}px ${2*w}px)`;
+const LEVELED=/^(Tornado|Severe Thunderstorm|Flash Flood) Warning$/i;
 function torName(p){
-  if(!p||!/^Tornado Warning$/i.test(p.event||''))return null;
+  const ev=p&&p.event||'';if(!LEVELED.test(ev))return null;
   const pr=p.parameters||{},one=k=>String((pr[k]||[])[0]||'').toUpperCase(),txt=`${p.headline||''} ${p.description||''}`;
-  const dmg=one('tornadoDamageThreat'),det=one('tornadoDetection');
-  if(dmg=='CATASTROPHIC'||/TORNADO EMERGENCY/i.test(txt))return'Tornado Emergency';
-  if(dmg=='CONSIDERABLE'||/PARTICULARLY DANGEROUS SITUATION/i.test(txt))return'PDS Tornado Warning';
-  if(det=='OBSERVED'||/TORNADO\.\.\.OBSERVED/i.test(txt))return'Tornado Warning – Observed';
-  return'Tornado Warning – Radar Indicated';
+  if(/^Tornado/i.test(ev)){
+    const dmg=one('tornadoDamageThreat'),det=one('tornadoDetection');
+    if(dmg=='CATASTROPHIC'||/TORNADO EMERGENCY/i.test(txt))return'Tornado Emergency';
+    if(dmg=='CONSIDERABLE'||/PARTICULARLY DANGEROUS SITUATION/i.test(txt))return'PDS Tornado Warning';
+    if(det=='OBSERVED'||/TORNADO\.\.\.OBSERVED/i.test(txt))return'Tornado Warning – Observed';
+    return'Tornado Warning – Radar Indicated';
+  }
+  if(/^Severe/i.test(ev)){
+    const dmg=one('thunderstormDamageThreat');
+    if(dmg=='DESTRUCTIVE'||/THUNDERSTORM DAMAGE THREAT\.\.\.DESTRUCTIVE/i.test(txt))return'Severe Thunderstorm Warning – Destructive';
+    if(dmg=='CONSIDERABLE'||/THUNDERSTORM DAMAGE THREAT\.\.\.CONSIDERABLE/i.test(txt))return'Severe Thunderstorm Warning – Considerable';
+    return'Severe Thunderstorm Warning';
+  }
+  const dmg=one('flashFloodDamageThreat'),det=one('flashFloodDetection');
+  if(dmg=='CATASTROPHIC'||/FLASH FLOOD EMERGENCY/i.test(txt))return'Flash Flood Emergency';
+  if(dmg=='CONSIDERABLE'||/FLASH FLOOD DAMAGE THREAT\.\.\.CONSIDERABLE/i.test(txt))return'Flash Flood Warning – Considerable';
+  if(/OBSERVED/.test(det)||/FLASH FLOODING\.\.\.OBSERVED/i.test(txt))return'Flash Flood Warning – Observed';
+  return'Flash Flood Warning – Radar Indicated';
 }
-// rename tornado warnings by level so colors, sorting, banners and the legend all follow it
-const tagTor=p=>{const n=torName(p);if(n){p.event0=p.event;p.event=n}return p};
+// rename leveled warnings so colors, sorting, banners and the legend all follow the level
+const tagTor=p=>{const n=torName(p);if(n&&!p.event0){p.event0=p.event;p.event=n}return p};
 
 // ---- NWS hazard colors and priority, as on the weather.gov hazard map ----
 // The live list is read from NOAA's watch/warning map service; these are a built-in copy of the common ones.
 const HAZ={'Tornado Warning':'#FF0000','Extreme Wind Warning':'#FF8C00','Severe Thunderstorm Warning':'#FFA500','Flash Flood Warning':'#8B0000','Blizzard Warning':'#FF4500','Snow Squall Warning':'#C71585','Ice Storm Warning':'#8B008B','Winter Storm Warning':'#FF69B4','High Wind Warning':'#DAA520','Extreme Cold Warning':'#0000FF','Flood Warning':'#00FF00','Tornado Watch':'#FFFF00','Severe Thunderstorm Watch':'#DB7093','Flash Flood Watch':'#2E8B57','Winter Storm Watch':'#4682B4','Extreme Cold Watch':'#5F9EA0','High Wind Watch':'#B8860B','Flood Watch':'#2E8B57','Winter Weather Advisory':'#7B68EE','Cold Weather Advisory':'#AFEEEE','Wind Advisory':'#D2B48C','Dense Fog Advisory':'#708090','Freezing Fog Advisory':'#008080','Flood Advisory':'#00FF7F','Freeze Warning':'#483D8B','Frost Advisory':'#6495ED','Special Weather Statement':'#FFE4B5','Hazardous Weather Outlook':'#EEE8AA','Severe Weather Statement':'#00FFFF','Flood Statement':'#00FF00','Red Flag Warning':'#FF1493','Fire Weather Watch':'#FFDEAD','Air Quality Alert':'#808080'};
-const HAZ_TOP=['Tornado Emergency','PDS Tornado Warning','Tornado Warning – Observed','Tornado Warning – Radar Indicated','Tornado Warning','Extreme Wind Warning','Severe Thunderstorm Warning','Flash Flood Warning','Blizzard Warning','Snow Squall Warning','Ice Storm Warning','Winter Storm Warning','High Wind Warning','Extreme Cold Warning','Flood Warning','Tornado Watch','Severe Thunderstorm Watch','Flash Flood Watch','Winter Storm Watch','Extreme Cold Watch','High Wind Watch','Flood Watch','Winter Weather Advisory','Cold Weather Advisory','Wind Advisory','Dense Fog Advisory','Freezing Fog Advisory','Flood Advisory','Severe Weather Statement','Special Weather Statement','Hazardous Weather Outlook'];
+const HAZ_TOP=['Tornado Emergency','PDS Tornado Warning','Tornado Warning – Observed','Tornado Warning – Radar Indicated','Tornado Warning','Extreme Wind Warning','Flash Flood Emergency','Severe Thunderstorm Warning – Destructive','Severe Thunderstorm Warning – Considerable','Severe Thunderstorm Warning','Flash Flood Warning – Considerable','Flash Flood Warning – Observed','Flash Flood Warning – Radar Indicated','Flash Flood Warning','Blizzard Warning','Snow Squall Warning','Ice Storm Warning','Winter Storm Warning','High Wind Warning','Extreme Cold Warning','Flood Warning','Tornado Watch','Severe Thunderstorm Watch','Flash Flood Watch','Winter Storm Watch','Extreme Cold Watch','High Wind Watch','Flood Watch','Winter Weather Advisory','Cold Weather Advisory','Wind Advisory','Dense Fog Advisory','Freezing Fog Advisory','Flood Advisory','Severe Weather Statement','Special Weather Statement','Hazardous Weather Outlook'];
 const hazRank=e=>{const i=HAZ_TOP.indexOf(e);return i>=0?i:100+(/Warning/.test(e)?0:/Watch/.test(e)?20:/Advisory/.test(e)?40:60)};
 const hazColor=e=>TOR[e]||HAZ[e]||(/Warning/.test(e)?'#C62828':/Watch/.test(e)?'#E36A12':/Advisory/.test(e)?'#B98A00':'#8a8a8a');
-const hazBg=e=>e=='Tornado Emergency'?TOR_STRIPE:hazColor(e);
+const hazBg=(e,w)=>STRIPE[e]?stripeBg(e,w):hazColor(e);
+const evInk=e=>STRIPE[e]?'#fff':hazInk(hazColor(e));
 const hazInk=hex=>{const h=hex.replace('#',''),[r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.36?'#111':'#fff'};
 let hazLoaded=false;
 async function loadHazColors(){
@@ -444,7 +464,7 @@ function openAlerts(list,pick,where){
   $('amodal').hidden=false;amFocus=document.activeElement;showAlert(i,where);$('am-x').focus();
 }
 function showAlert(i,where){
-  const a=amList[i];if(!a)return;const c=hazBg(a.event),ink=hazInk(hazColor(a.event));$('am-head').classList.toggle('temg',a.event=='Tornado Emergency');
+  const a=amList[i];if(!a)return;const c=hazBg(a.event,14),ink=evInk(a.event);$('am-head').classList.toggle('temg',!!STRIPE[a.event]);
   $('am-head').style.background=c;$('am-head').style.color=ink;
   $('am-t').textContent=a.event;
   $('am-sub').textContent=[a.senderName,a.ends||a.expires?'until '+fmtT(a.ends||a.expires):''].filter(Boolean).join(' · ');
@@ -468,7 +488,7 @@ $('alerts').addEventListener('click',e=>{const b=e.target.closest('button.more')
 // Map click: ask the NWS for every active alert at that exact spot, then show the one that was clicked
 async function alertsAtPoint(lat,lon,prod,fallback){
   const where={lat,lon};
-  $('amodal').hidden=false;$('am-head').style.background=hazBg(prod);$('am-head').classList.toggle('temg',prod=='Tornado Emergency');$('am-head').style.color=hazInk(hazColor(prod));
+  $('amodal').hidden=false;$('am-head').style.background=hazBg(prod,14);$('am-head').classList.toggle('temg',!!STRIPE[prod]);$('am-head').style.color=evInk(prod);
   $('am-t').textContent=prod;$('am-sub').textContent='Loading details from the National Weather Service…';$('am-tabs').innerHTML='';$('am-body').innerHTML='';amFocus=document.activeElement;$('am-x').focus();
   try{const j=await getJSON(`https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`,{...HJ,cache:'no-store'});
     const list=(j.features||[]).map(f=>tagTor(f.properties));
@@ -482,8 +502,8 @@ function renderAlerts(list){
   if(list.error){el.innerHTML='<div class="note">Couldn’t reach the National Weather Service for alerts. They’ll be checked again on the next refresh.</div>';return}
   if(!list.length){el.innerHTML='<div class="note">No active watches, warnings or advisories for this location.</div>';return}
   const L2=list.slice().sort((x,y)=>hazRank(x.event)-hazRank(y.event));bannerAlerts=L2;
-  el.innerHTML=L2.map((a,i)=>{const c=hazColor(a.event),ink=hazInk(c),tor=a.event=='Tornado Emergency';
-    return `<details class="alert${ink=='#111'?' lt':''}${tor?' temg':''}" style="background:${c};color:${ink}"${i==0&&tier(a.event)=='Warning'?' open':''}>
+  el.innerHTML=L2.map((a,i)=>{const c=hazColor(a.event),ink=evInk(a.event),tor=!!STRIPE[a.event];
+    return `<details class="alert${ink=='#111'?' lt':''}${tor?' temg':''}" style="background:${tor?hazBg(a.event,18):c};color:${ink}"${i==0&&tier(a.event)=='Warning'?' open':''}>
     <summary><b>${esc(a.event)}</b><span>until ${esc(a.ends||a.expires?new Date(a.ends||a.expires).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'further notice')}</span><span style="opacity:.85;font-size:14px">${esc(a.senderName)}</span></summary>
     <div class="body">${alertBody(a,true)}<button class="more" data-i="${i}">Full details</button></div></details>`}).join('');
 }
@@ -740,7 +760,7 @@ function renderSaved(){
   el.innerHTML=saved.map(s=>{const id=idOf(s),m=sumCache[id]||{},on=id==idOf(cur);
     if(editing==id)return `<span class="chip on"><input id="ren" value="${esc(s.label||s.name)}" aria-label="Name for this location"><button data-a="ok" data-id="${id}">Done</button></span>`;
     const n=Array.isArray(m.alerts)?m.alerts.length:0,w=n&&m.alerts.some(a=>tier(a.event)=='Warning'),top=n?m.alerts.slice().sort((x,y)=>hazRank(x.event)-hazRank(y.event))[0].event:'',tc=top?hazColor(top):'',tb=top?hazBg(top):'';
-    return `<span class="chip${on?' on':''}"><button data-a="go" data-id="${id}">${esc(s.label||s.name)}</button>${m.t!=null?`<span class="t">${deg(m.t)}</span>`:''}${n?`<span class="dot" style="background:${tb};color:${hazInk(tc)}" title="${esc(top)}${n>1?` + ${n-1} more`:''}">${n}</span>`:''}<button data-a="ren" data-id="${id}" aria-label="Rename" title="Rename">✎</button><button class="x" data-a="del" data-id="${id}" aria-label="Remove ${esc(s.label||s.name)}" title="Remove">×</button></span>`}).join('');
+    return `<span class="chip${on?' on':''}"><button data-a="go" data-id="${id}">${esc(s.label||s.name)}</button>${m.t!=null?`<span class="t">${deg(m.t)}</span>`:''}${n?`<span class="dot" style="background:${tb};color:${evInk(top)}" title="${esc(top)}${n>1?` + ${n-1} more`:''}">${n}</span>`:''}<button data-a="ren" data-id="${id}" aria-label="Rename" title="Rename">✎</button><button class="x" data-a="del" data-id="${id}" aria-label="Remove ${esc(s.label||s.name)}" title="Remove">×</button></span>`}).join('');
   const r=$('ren');if(r){r.focus();r.select();r.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();finishRename()}if(e.key=='Escape'){editing=null;renderSaved()}}}
 }
 function finishRename(){const s=saved.find(x=>idOf(x)==editing),v=$('ren').value.trim();if(s)s.label=v&&v!=s.name?v:'';editing=null;store.set('wd.saved',saved);renderSaved();if(wx)renderNow()}
@@ -913,7 +933,7 @@ async function loadWWA(){
   try{
     await loadHazColors();
     // Tornado warnings come straight from the NWS too, because only that feed says radar indicated, observed, PDS or emergency
-    const tors=getJSON('https://api.weather.gov/alerts/active?event=Tornado%20Warning&status=actual',{...HJ,cache:'no-store'}).then(j=>(j.features||[]).filter(f=>f.geometry)).catch(()=>null);
+    const tors=getJSON('https://api.weather.gov/alerts/active?event=Tornado%20Warning,Severe%20Thunderstorm%20Warning,Flash%20Flood%20Warning&status=actual',{...HJ,cache:'no-store'}).then(j=>(j.features||[]).filter(f=>f.geometry)).catch(()=>null);
     const[zones,storms,tw]=await Promise.all([q(1),q(0).catch(()=>({features:[]})),tors]);
     if(seq!=wwaSeq)return;
     wwaOK=true;drawWWA(zones.features||[],storms.features||[],tw);
@@ -923,7 +943,7 @@ function wwaTip(p){const t=p.expiration||p.ends;const d=t?new Date(typeof t=='nu
 function drawWWA(zones,storms,tw){
   alertLayer.clearLayers();wwaFeats=[];
   const types=new Map();
-  if(tw){const isTor=f=>/^Tornado Warning$/i.test(f.properties?.prod_type||'');zones=zones.filter(f=>!isTor(f));storms=storms.filter(f=>!isTor(f))}
+  if(tw){const isTor=f=>LEVELED.test(f.properties?.prod_type||'');zones=zones.filter(f=>!isTor(f));storms=storms.filter(f=>!isTor(f))}
   const add=(f,storm)=>{const p=f.properties||{},e=p.prod_type||p.event||'';if(!e||!f.geometry)return;const c=hazColor(e);types.set(e,c);wwaFeats.push({e,g:f.geometry,bb:gBox(f.geometry)});
     // color fill sits UNDER the radar so precipitation always shows on top; the outline + click area sit above it
     if(!storm)L.geoJSON(f.geometry,{pane:'wwafill',interactive:false,style:{stroke:false,fillColor:c,fillOpacity:isDark()?.3:.35}}).addTo(alertLayer);
@@ -932,22 +952,22 @@ function drawWWA(zones,storms,tw){
   // lowest priority first so the most serious hazard draws on top, as on the NWS map
   zones.slice().sort((a,b)=>hazRank(b.properties?.prod_type||'')-hazRank(a.properties?.prod_type||'')).forEach(f=>add(f,false));
   storms.slice().sort((a,b)=>hazRank(b.properties?.prod_type||'')-hazRank(a.properties?.prod_type||'')).forEach(f=>add(f,true));
-  // tornado warnings by level, most serious drawn last (on top)
+  // tornado, severe thunderstorm and flash flood warnings by level, most serious drawn last (on top)
   (tw||[]).map(f=>({f,p:tagTor({...f.properties})})).sort((a,b)=>hazRank(b.p.event)-hazRank(a.p.event)).forEach(({f,p})=>{
-    const e=p.event,c=hazColor(e),em=e=='Tornado Emergency';types.set(e,c);wwaFeats.push({e,g:f.geometry,bb:gBox(f.geometry)});
-    L.geoJSON(f.geometry,{pane:'wwafill',interactive:false,style:{stroke:false,fillColor:em?'url(#torEm)':c,fillOpacity:em?.7:isDark()?.4:.45}}).addTo(alertLayer);
-    const ln=L.geoJSON(f.geometry,{style:{color:c,weight:em?4.5:e=='PDS Tornado Warning'?4:3.2,opacity:1,fillColor:c,fillOpacity:.06}});
+    const e=p.event,c=hazColor(e),em=!!STRIPE[e];types.set(e,c);wwaFeats.push({e,g:f.geometry,bb:gBox(f.geometry)});
+    L.geoJSON(f.geometry,{pane:'wwafill',interactive:false,style:{stroke:false,fillColor:em?`url(#${STRIPE[e][2]})`:c,fillOpacity:em?.7:isDark()?.4:.45}}).addTo(alertLayer);
+    const ln=L.geoJSON(f.geometry,{style:{color:c,weight:em?4.5:/PDS|Considerable/.test(e)?4:3.2,opacity:1,fillColor:c,fillOpacity:.06}});
     const t=Date.parse(p.ends||p.expires);
     ln.bindTooltip(esc(e)+(isNaN(t)?'':`<br><span style="opacity:.8">until ${new Date(t).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}</span>`)+'<br><span style="opacity:.75">Click for details</span>',{sticky:true})
       .on('click',ev=>{L.DomEvent.stopPropagation(ev);alertsAtPoint(ev.latlng.lat,ev.latlng.lng,e,{url:p['@id']||'',ends:isNaN(t)?null:t,wfo:''})}).addTo(alertLayer);
-    // purple dashes over the pink line give the emergency outline its stripes
-    if(em)L.geoJSON(f.geometry,{interactive:false,style:{color:'#7A00A8',weight:4.5,dashArray:'9 9',fill:false}}).addTo(alertLayer);
+    // dashes in the stripe color over the solid line give striped levels a striped border
+    if(em)L.geoJSON(f.geometry,{interactive:false,style:{color:STRIPE[e][1],weight:4.5,dashArray:'9 9',fill:false}}).addTo(alertLayer);
   });
   hazLegend(types);
 }
 function hazLegend(types){
   const list=[...types.entries()].sort((a,b)=>hazRank(a[0])-hazRank(b[0]));
-  $('hazlegend').innerHTML=list.length?list.slice(0,10).map(([e,c])=>`<span class="hz"><i style="background:${hazBg(e)}"></i>${esc(e)}</span>`).join('')+(list.length>10?`<span class="hz">+${list.length-10} more</span>`:''):'<span class="hz mute">No watches, warnings or advisories in view</span>';
+  $('hazlegend').innerHTML=list.length?list.slice(0,16).map(([e,c])=>`<span class="hz"><i style="background:${hazBg(e)}"></i>${esc(e)}</span>`).join('')+(list.length>16?`<span class="hz">+${list.length-16} more</span>`:''):'<span class="hz mute">No watches, warnings or advisories in view</span>';
 }
 function wwaCheck(){clearTimeout(wwaT);wwaT=setTimeout(loadWWA,600)}
 // Fallback if the hazard map service is unreachable: the current location's alerts only
@@ -958,7 +978,7 @@ function drawAlerts(list){
   if(!Array.isArray(list))return;
   const types=new Map();
   list.filter(a=>a.geometry).forEach(a=>{const c=hazColor(a.event);types.set(a.event,c);
-    L.geoJSON(a.geometry,{pane:'wwafill',interactive:false,style:{stroke:false,fillColor:a.event=='Tornado Emergency'?'url(#torEm)':c,fillOpacity:a.event=='Tornado Emergency'?.7:.3}}).addTo(alertLayer);
+    L.geoJSON(a.geometry,{pane:'wwafill',interactive:false,style:{stroke:false,fillColor:STRIPE[a.event]?`url(#${STRIPE[a.event][2]})`:c,fillOpacity:STRIPE[a.event]?.7:.3}}).addTo(alertLayer);
     L.geoJSON(a.geometry,{style:{color:c,weight:2.5,fillOpacity:0}}).bindTooltip(esc(a.event)+'<br><span style="opacity:.75">Click for details</span>',{sticky:true}).on('click',()=>openAlerts(list,a.event)).addTo(alertLayer)});
   hazLegend(types);
 }
