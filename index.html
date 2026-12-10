@@ -645,8 +645,9 @@ async function stationPast24(stn){
   const dates=[...new Set([day(from),day(now)])];
   const rows=(await Promise.all(dates.map(d=>getJSON('https://mesonet.agron.iastate.edu/api/1/obhistory.json?'+new URLSearchParams({station:stn.sid,network:stn.net,date:d,full:'1'}),{cache:'no-store'}).then(j=>j.data||[]).catch(()=>[])))).flat();
   const hours={};let n=0;
-  rows.forEach(r=>{const t=Date.parse(/Z$/.test(r.utc_valid||'')?r.utc_valid:(r.utc_valid||'')+'Z');if(isNaN(t)||t<=from||t>now)return;n++;
-    const p=parseFloat(r.p01i);const h=Math.floor(t/3600e3);if(!isNaN(p))hours[h]=Math.max(hours[h]||0,p>=0.001?p:0)});
+  rows.forEach(r=>{const t=Date.parse(/Z$/.test(r.utc_valid||'')?r.utc_valid:(r.utc_valid||'')+'Z');if(isNaN(t)||t<=from||t>now)return;
+    const p=parseFloat(r.p01i);const h=Math.floor(t/3600e3);if(!isNaN(p)){n++;hours[h]=Math.max(hours[h]||0,p>=0.001?p:0)}});
+  // a station with no precipitation readings at all (no rain gauge) returns nothing, so the card falls back to radar
   const v=n?{inch:Object.values(hours).reduce((a,b)=>a+b,0),reports:n}:null;
   stnCache[k]={at:Date.now(),v};return v;
 }
