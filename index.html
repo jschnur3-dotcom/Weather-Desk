@@ -120,6 +120,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .upd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:#a9b7c3}
 .upd button{background:#ffffff14;border-color:#ffffff33;color:#fff;min-height:40px}
 .upd .star[aria-pressed=true]{background:#fff;color:#14202b}
+.upd button{transition:transform .08s,background-color .15s}
+.upd button:active{transform:scale(.94)}
+.upd .rbtn{display:inline-flex;align-items:center;gap:8px;min-width:8.2em;justify-content:center}
+.upd .rbtn.busy{opacity:.85;cursor:progress}
+.upd .rbtn.done{background:#3bd16f33;border-color:#3bd16f99}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:700px){.now{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.obs div{padding:8px 10px}.obs strong{font-size:16px;white-space:normal}}
 </style>
@@ -687,6 +694,16 @@ function build(om,nw){
   return F;
 }
 
+// Refresh button: press effect, spinner while loading, then a short "Updated" confirmation
+let refreshState='',refreshT=null;
+const REFRESH_LABEL={'':'Refresh',busy:'<span class="spin" aria-hidden="true"></span>Refreshing…',done:'Updated ✓',fail:'Couldn’t refresh'};
+function setRefresh(st){refreshState=st;const b=$('refresh');if(!b)return;b.className='rbtn'+(st?' '+st:'');b.disabled=st=='busy';b.innerHTML=REFRESH_LABEL[st]}
+async function doRefresh(){
+  if(refreshState=='busy')return;clearTimeout(refreshT);setRefresh('busy');
+  const t0=Date.now();await load();
+  await new Promise(r=>setTimeout(r,Math.max(0,500-(Date.now()-t0))));   // keep the spinner visible long enough to notice
+  setRefresh($('refresh')?'done':'fail');refreshT=setTimeout(()=>setRefresh(''),2000);
+}
 function renderNow(){
   const n=wx.now,d0=wx.days[0],isSaved=saved.some(s=>idOf(s)==idOf(cur));
   const el=$('now');el.removeAttribute('aria-busy');
@@ -711,9 +728,9 @@ function renderNow(){
     <div><span>Sunrise / sunset</span><strong>${hm(wx.sun.rise)} / ${hm(wx.sun.set)}</strong></div>
   </div>
   <div class="upd"><span>Observed: ${esc(wx.src)}<br>Forecast: ${esc(wx.fsrc)}</span>
-    <button id="refresh">Refresh</button>
+    <button id="refresh" class="rbtn${refreshState?" "+refreshState:""}"${refreshState=="busy"?" disabled":""} aria-live="polite">${REFRESH_LABEL[refreshState]}</button>
     <button class="star" id="star" aria-pressed="${isSaved}">${isSaved?'★ Saved':'☆ Save location'}</button></div>`;
-  $('refresh').onclick=()=>load();
+  $('refresh').onclick=doRefresh;
   $('star').onclick=toggleSave;
 }
 
