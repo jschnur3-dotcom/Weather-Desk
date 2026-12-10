@@ -409,18 +409,31 @@ const idOf=l=>l.lat.toFixed(3)+','+l.lon.toFixed(3);
 
 const CODES={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Violent rain showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorms',96:'Thunderstorms with hail',99:'Severe thunderstorms with hail'};
 function kind(c){if(typeof c=='string')return c;if(c<=1)return'clear';if(c==2)return'partly';if(c==3)return'cloud';if(c<=48)return'fog';if(c>=95)return'storm';if((c>=71&&c<=77)||c==85||c==86)return'snow';return'rain'}
-const CL='<path d="M20 46h26a10 10 0 0 0 0-20 14 14 0 0 0-27-2 9 9 0 0 0 1 22z" fill="#cfd8e0" stroke="#8796a3" stroke-width="1.5"/>';
+// Weather icons: "soft gradient" set (rounded, shaded shapes). Each icon gets its own gradient ids so many can share the page.
+let iconSeq=0;
 function icon(c,day=1){
-  const k=kind(c),sun=day?'<circle cx="24" cy="24" r="10" fill="#f6c343"/><g stroke="#f6c343" stroke-width="3" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="24" y1="7" x2="24" y2="3" transform="rotate(${a} 24 24)"/>`).join('')+'</g>':'<path d="M30 12a13 13 0 1 0 10 18 11 11 0 0 1-10-18z" fill="#e4e9f5"/>';
+  const k=kind(c),i=++iconSeq;
+  const defs=`<defs><radialGradient id="is${i}" cx=".38" cy=".35"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+    <linearGradient id="ic${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8c4d0"/></linearGradient>
+    <linearGradient id="id${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa8b6"/><stop offset="1" stop-color="#5f6d7b"/></linearGradient>
+    <linearGradient id="im${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f5ff"/><stop offset="1" stop-color="#a9b4e8"/></linearGradient>
+    <linearGradient id="ir${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1e6fd9"/></linearGradient>
+    <filter id="if${i}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".35"/></filter></defs>`;
+  const CLD='M18 46h27a10 10 0 0 0 1-20 14 14 0 0 0-27-3 11.5 11.5 0 0 0-1 23z';
+  const cloud=(dark,dy=0)=>`<path filter="url(#if${i})" transform="translate(0 ${dy})" d="${CLD}" fill="url(#${dark?'id':'ic'}${i})"/>`;
+  const sun=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r+5}" fill="#f59e0b" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#is${i})" filter="url(#if${i})"/>`;
+  const moon=(x,y,s)=>`<path filter="url(#if${i})" transform="translate(${x} ${y}) scale(${s})" d="M10 -11a13 13 0 1 0 11 17 11 11 0 0 1-11-17z" fill="url(#im${i})"/>`;
+  const drop=(x,y)=>`<path d="M${x} ${y}c-2.6 3.6-4 5.8-4 7.6a4 4 0 0 0 8 0c0-1.8-1.4-4-4-7.6z" fill="url(#ir${i})"/>`;
+  const flake=(x,y)=>`<g stroke="#8cc8f5" stroke-width="2.4" stroke-linecap="round">${[0,60,120].map(a=>`<line x1="${x}" y1="${y-5}" x2="${x}" y2="${y+5}" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>`;
   let b='';
-  if(k=='clear')b=`<g transform="translate(8 8)">${sun}</g>`;
-  else if(k=='partly')b=sun+CL;
-  else if(k=='cloud')b=CL;
-  else if(k=='fog')b=CL+'<g stroke="#9fb0bd" stroke-width="3" stroke-linecap="round"><line x1="12" y1="52" x2="50" y2="52"/><line x1="18" y1="58" x2="56" y2="58"/></g>';
-  else if(k=='rain')b=CL+'<g stroke="#4a9be6" stroke-width="3" stroke-linecap="round"><line x1="24" y1="51" x2="21" y2="59"/><line x1="34" y1="51" x2="31" y2="59"/><line x1="44" y1="51" x2="41" y2="59"/></g>';
-  else if(k=='snow')b=CL+'<g fill="#e8f1fa" stroke="#8fb4d6"><circle cx="22" cy="54" r="3"/><circle cx="33" cy="58" r="3"/><circle cx="44" cy="54" r="3"/></g>';
-  else b=CL+'<path d="M34 44l-7 10h6l-4 9 11-13h-6l4-6z" fill="#f6c343"/>';
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
+  if(k=='clear')b=day?sun(32,32,17):moon(29,31,1.45);
+  else if(k=='partly')b=(day?sun(23,22,10):moon(20,20,.95))+cloud(false,4);
+  else if(k=='cloud')b=`<path transform="translate(9 -6) scale(.75)" d="${CLD}" fill="url(#id${i})"/>`+cloud(false,5);
+  else if(k=='fog')b=cloud(false,-6)+'<g stroke="#b8c4d0" stroke-width="3.4" stroke-linecap="round" opacity=".9"><line x1="12" y1="48" x2="52" y2="48"/><line x1="17" y1="56" x2="47" y2="56"/></g>';
+  else if(k=='rain')b=cloud(true,-7)+drop(23,44)+drop(33,48)+drop(43,44);
+  else if(k=='snow')b=cloud(false,-7)+flake(22,50)+flake(33,56)+flake(44,50);
+  else b=cloud(true,-7)+`<path filter="url(#if${i})" d="M35 40l-8 12h7l-4 11 12-15h-7l5-8z" fill="url(#is${i})"/>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}${b}</svg>`;
 }
 function kindText(t){t=(t||'').toLowerCase();
   if(/thunder|t-storm/.test(t))return'storm';if(/snow|flurr|sleet|blizzard|ice pellet|wintry/.test(t))return'snow';
