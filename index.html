@@ -273,7 +273,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label><label class="tog" id="sastog-w" hidden><input type="checkbox" id="sastog"> Store locations</label></div>
   <div class="layers"><span class="small mute">Precip totals on map</span>
     <div class="seg" id="totseg" role="group" aria-label="Precipitation totals layer"><button data-t="off">Off</button><button data-t="obs24">Past 24 h</button><button data-t="rain">Rain</button><button data-t="snow">Snow</button></div>
-    <select id="rainper" class="sel" aria-label="Rainfall period"><option value="1">Next 24 h</option><option value="8">Next 48 h</option><option value="9">Next 3 days</option><option value="10">Next 5 days</option><option value="11">Next 7 days</option></select></div>
+    <select id="rainper" class="sel" aria-label="Forecast period"><option value="1">Next 24 h</option><option value="8">Next 48 h</option><option value="9">Next 3 days</option><option value="10">Next 5 days</option><option value="11">Next 7 days</option></select></div>
   <div id="map" role="region" aria-label="Radar map"></div>
   <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span><span class="w md"></span>Mesoscale discussion</span><span id="ollegend"></span><span id="totlegend" class="hzl"></span><span id="hazlegend" class="hzl"></span></div>
   <p class="small mute" id="rnote" style="margin:8px 0 0">Quality-controlled radar (clutter removed) for about the last hour. Hover a county for its name; scroll-zoom works after you click the map.</p></section>
@@ -1214,6 +1214,17 @@ async function showObsTip(ll){
 // ---- Forecast totals on the map: WPC rainfall (QPF) or NWS snowfall, drawn under the radar ----
 const WPCQ='https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_qpf/MapServer';
 const SNOWQ='https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/NDFD_SnowFall_v1/FeatureServer/2';
+// "Accumulation by Time": running snowfall totals from the start of the NWS forecast through each 6-hour step (3 days in all)
+const SNOWACC='https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/NDFD_SnowFall_v1/FeatureServer/1';
+let snowSteps=null;
+async function getSnowSteps(){
+  if(snowSteps&&Date.now()-snowSteps.at<600000)return snowSteps.list;
+  const j=await getJSON(`${SNOWACC}/query?`+new URLSearchParams({where:'1=1',outFields:'fromdate,todate',returnDistinctValues:'true',returnGeometry:'false',orderByFields:'todate',f:'json'}),{cache:'no-store'});
+  const list=(j.features||[]).map(f=>({from:+f.attributes.fromdate,to:+f.attributes.todate})).filter(x=>x.to).sort((a,b)=>a.to-b.to);
+  snowSteps={at:Date.now(),list};return list;
+}
+const SNOW_PER={'1':[4,'next 24 h'],'8':[8,'next 48 h'],'9':[12,'next 3 days']};   // rain period choice -> number of 6-hour snow steps
+const snowPer=()=>SNOW_PER[rainPer]?rainPer:'9';
 const QPFC=[[0.01,'#7FFF00'],[0.1,'#00FF00'],[0.25,'#088B00'],[0.5,'#104E8B'],[0.75,'#1E90FF'],[1,'#00B2EE'],[1.25,'#00EEEE'],[1.5,'#8968CD'],[1.75,'#912CEE'],[2,'#8B008B'],[2.5,'#8B0000'],[3,'#FF0000'],[4,'#EE4000'],[5,'#FF7F00'],[7,'#CE8500'],[10,'#FFD700'],[15,'#FFFF00'],[20,'#FFC0B7']];
 const SNOWC={1:[0,1,'#bfd9ee'],2:[1,2,'#8cbfe6'],3:[2,3,'#5aa1d8'],6:[3,6,'#2b72c2'],12:[6,12,'#7b58c9'],18:[12,18,'#a33fc4'],24:[18,24,'#b02a8f'],36:[24,36,'#7a1a5e'],999:[36,null,'#4a0b3a']};
 const qpfColor=v=>{let c=QPFC[0][1];QPFC.forEach(([t,col])=>{if(v>=t-1e-6)c=col});return c};
@@ -1221,7 +1232,13 @@ const inLab=v=>units=='F'?(v<1?v.toFixed(2).replace(/^0/,''):(+v.toFixed(2)).toS
 const snLab=(a,b)=>units=='F'?(b==null?`${a}″+`:`${a}–${b}″`):(b==null?`${Math.round(a*2.54)} cm+`:`${Math.round(a*2.54)}–${Math.round(b*2.54)} cm`);
 const anyTime=v=>{if(v==null||v==='')return null;if(typeof v=='number')return v;const t=Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(v)?v:String(v).replace(' ','T')+'Z');return isNaN(t)?null:t};
 let totMode=store.get('wd.tot','off'),rainPer=store.get('wd.rainper','9'),totLayer=null,totSeq=0,totT=null;
-function totUI(){document.querySelectorAll('#totseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==totMode));$('rainper').hidden=totMode!='rain';$('rainper').value=rainPer}
+function totUI(){
+  document.querySelectorAll('#totseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==totMode));
+  const sel=$('rainper'),sn=totMode=='snow';sel.hidden=!(totMode=='rain'||sn);
+  // snow forecasts only go out 3 days, so the 5- and 7-day choices are rain only
+  [...sel.options].forEach(o=>{const rainOnly=!SNOW_PER[o.value];o.disabled=sn&&rainOnly;o.textContent=o.textContent.replace(/ \(rain only\)$/,'')+(sn&&rainOnly?' (rain only)':'')});
+  sel.value=sn?snowPer():rainPer;sel.setAttribute('aria-label',sn?'Snowfall period':'Rainfall period');
+}
 async function loadTotals(){
   totUI();if(!map)return;
   if(!totLayer){map.createPane('totals').style.zIndex=180;totLayer=L.layerGroup().addTo(map)}
@@ -1249,13 +1266,20 @@ async function loadTotals(){
       const vals=[...new Set(F.map(f=>+f.properties.qpf))].sort((a,b)=>a-b),p=F[0]?.properties||{},end=anyTime(p.end_time),per=$('rainper').selectedOptions[0].textContent;
       $('totlegend').innerHTML=`<span class="tl"><b>Rain / liquid, ${per.toLowerCase()}</b>${vals.length?vals.map(v=>`<span><i style="background:${qpfColor(v)}"></i>${inLab(v)}</span>`).join(''):'<span class="mute">No measurable precipitation forecast in view</span>'}<em class="mute">Hover or tap the map for the amount at any spot. Weather Prediction Center forecast${end?`, through ${tFmt(new Date(end))}`:''}. Liquid includes melted snow. <a href="https://www.wpc.ncep.noaa.gov/qpf/qpf2.shtml" target="_blank" rel="noopener">WPC rainfall maps ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
     }else{
-      const j=await getJSON(`${SNOWQ}/query?`+qs('grid_code,label,fromdate,todate'),{cache:'no-store'});if(seq!=totSeq)return;
+      const sp=snowPer(),[nSteps,perLab]=SNOW_PER[sp];let url=`${SNOWQ}/query?`+qs('grid_code,label,fromdate,todate'),startT=null,endT=null;
+      if(sp!='9'){
+        const steps=await getSnowSteps();if(seq!=totSeq)return;
+        const st=steps[Math.min(nSteps,steps.length)-1];
+        if(st){startT=steps[0].from;endT=st.to;const f=t=>new Date(t).toISOString().slice(0,19).replace('T',' ');
+          const q=qs('grid_code,label,fromdate,todate');q.set('where',`todate > timestamp '${f(st.to-60000)}' AND todate < timestamp '${f(st.to+60000)}'`);url=`${SNOWACC}/query?`+q}
+      }
+      const j=await getJSON(url,{cache:'no-store'});if(seq!=totSeq)return;
       const F=(j.features||[]).filter(f=>f.geometry&&SNOWC[f.properties?.grid_code]).sort((x,y)=>x.properties.grid_code-y.properties.grid_code);
       totLayer.clearLayers();
-      totFeats=F.map(f=>({v:f.properties.grid_code,g:f.geometry,bb:gBox(f.geometry)}));{const e2=anyTime(F[0]?.properties?.todate);totMeta={kind:'snow',per:'NWS forecast'+(e2?', through '+tFmt(new Date(e2)):', next 3 days')}}
+      totFeats=F.map(f=>({v:f.properties.grid_code,g:f.geometry,bb:gBox(f.geometry)}));{const e2=endT||anyTime(F[0]?.properties?.todate);totMeta={kind:'snow',per:`NWS forecast, ${perLab}`+(e2?`, through ${tFmt(new Date(e2))}`:'')}}
       F.forEach(f=>{const g=f.properties.grid_code,c=SNOWC[g][2];L.geoJSON(f.geometry,{pane:'totals',interactive:false,style:{color:c,weight:.8,opacity:.9,fillColor:c,fillOpacity:g==1?.35:.55}}).addTo(totLayer)});
       const codes=[...new Set(F.map(f=>f.properties.grid_code))].sort((a,b)=>a-b),p=F[0]?.properties||{},end=anyTime(p.todate);
-      $('totlegend').innerHTML=`<span class="tl"><b>Snowfall total</b>${codes.length?codes.map(g=>`<span><i style="background:${SNOWC[g][2]}"></i>${snLab(SNOWC[g][0],SNOWC[g][1])}</span>`).join(''):'<span class="mute">No snow forecast in view</span>'}<em class="mute">Hover or tap the map for the amount at any spot. National Weather Service forecast${end?`, through ${tFmt(new Date(end))}`:', next 3 days'}. <a href="https://www.wpc.ncep.noaa.gov/wwd/winter_wx.shtml" target="_blank" rel="noopener">WPC winter forecasts ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
+      $('totlegend').innerHTML=`<span class="tl"><b>Snowfall total, ${perLab}</b>${codes.length?codes.map(g=>`<span><i style="background:${SNOWC[g][2]}"></i>${snLab(SNOWC[g][0],SNOWC[g][1])}</span>`).join(''):'<span class="mute">No snow forecast in view</span>'}<em class="mute">Hover or tap the map for the amount at any spot. National Weather Service forecast, ${perLab}${(endT||end)?`, through ${tFmt(new Date(endT||end))}`:''}. <a href="https://www.wpc.ncep.noaa.gov/wwd/winter_wx.shtml" target="_blank" rel="noopener">WPC winter forecasts ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
     }
   }catch(e){if(seq==totSeq){totLayer.clearLayers();$('totlegend').innerHTML='<span class="tl"><em class="mute">Couldn’t load forecast totals right now. They’ll try again on the next refresh.</em></span>'}}
 }
