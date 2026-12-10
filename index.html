@@ -127,6 +127,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <style>
 .pq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .pq>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pq>div.obs24{border-style:dashed}
 .pq h3{margin:0 0 8px;font:600 15px/1.2 Barlow,sans-serif;color:var(--mute)}
 .pq dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline}
 .pq dt{display:flex;align-items:center;gap:7px}.pq dt i{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -135,9 +136,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .amt{white-space:nowrap}.amt.sn{color:var(--acc)}.amt.ic{color:#9a7bd8}.amt.lq{color:var(--rain)}
 @media(max-width:600px){.pq{grid-template-columns:minmax(0,1fr)}.pq>div{padding:10px 12px}}
 </style>
-<section class="card" id="precip"><div class="rhead"><h2>Expected precipitation</h2><span class="small mute" id="pqsrc"></span></div>
+<section class="card" id="precip"><div class="rhead"><h2>Precipitation</h2><span class="small mute" id="pqsrc"></span></div>
   <div class="pq" id="pq"><p class="mute">Loading…</p></div>
-  <p class="small mute" style="margin:10px 0 0">Liquid includes rain plus melted snow and ice. Snow is the expected accumulation on the ground.</p></section>
+  <p class="small mute" style="margin:10px 0 0">Liquid includes rain plus melted snow and ice. Snow is the expected accumulation on the ground. Past 24 hours is the NWS River Forecast Centers’ radar estimate for this spot, corrected with rain gauges and satellite.</p></section>
 
 
 <style>
@@ -221,8 +222,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><span class="small mute">SPC outlook on map</span>
     <div class="seg" id="olseg" role="group" aria-label="SPC outlook overlay"><button data-d="0">Off</button><button data-d="1">Day 1</button><button data-d="2">Day 2</button><button data-d="3">Day 3</button></div>
     <label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label></div>
-  <div class="layers"><span class="small mute">Forecast totals on map</span>
-    <div class="seg" id="totseg" role="group" aria-label="Forecast totals layer"><button data-t="off">Off</button><button data-t="rain">Rain</button><button data-t="snow">Snow</button></div>
+  <div class="layers"><span class="small mute">Precip totals on map</span>
+    <div class="seg" id="totseg" role="group" aria-label="Precipitation totals layer"><button data-t="off">Off</button><button data-t="obs24">Past 24 h</button><button data-t="rain">Rain</button><button data-t="snow">Snow</button></div>
     <select id="rainper" class="sel" aria-label="Rainfall period"><option value="1">Next 24 h</option><option value="8">Next 48 h</option><option value="9">Next 3 days</option><option value="10">Next 5 days</option><option value="11">Next 7 days</option></select></div>
   <div id="map" role="region" aria-label="Radar map"></div>
   <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span><span class="w md"></span>Mesoscale discussion</span><span id="ollegend"></span><span id="totlegend" class="hzl"></span><span id="hazlegend" class="hzl"></span></div>
@@ -302,7 +303,7 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <section class="card" id="hourlycard"><h2>Next 24 hours</h2><div class="fig" id="hourly"><svg id="hsvg" role="img" aria-label="Hourly temperature and chance of precipitation"></svg></div>
 <div class="legend"><span><i style="background:var(--ink)"></i>Temperature</span><span><i style="background:var(--rain);opacity:.5"></i>Chance of precipitation</span></div></section>
 <section class="card" id="dayscard"><h2>7-day forecast</h2><div class="days" id="days"></div></section>
-<p class="small mute">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Rainfall totals map from the Weather Prediction Center; snowfall totals map from the NWS forecast via Esri Living Atlas. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p>
+<p class="small mute">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Past-24-hour radar-estimated precipitation from the NWS River Forecast Centers; rainfall forecast map from the Weather Prediction Center; snowfall totals map from the NWS forecast via Esri Living Atlas. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
@@ -634,16 +635,32 @@ function dayAmt(d){
   if(!parts.length&&lq>=0.254)parts.push(`<span class="amt lq">${fmtLiq(lq)}</span>`);
   return parts.length?' · '+parts.join(' · '):'';
 }
+let obsVal=null,obsFor='';
+async function fillObs(){
+  const e=$('pq-obs');if(!e)return;
+  if(cur.country&&cur.country!='US'){e.textContent='—';return}
+  const id=idOf(cur);
+  if(obsFor==id&&obsVal!=null){e.textContent=obsVal<0.005?'none':fmtLiq(obsVal*25.4);e.className=obsVal>0.005?'':'z';return}
+  try{const v=await qpeAt(cur.lat,cur.lon);if(idOf(cur)!=id)return;obsVal=v;obsFor=id;
+    const e2=$('pq-obs');if(e2){e2.textContent=v==null?'no data':v<0.005?'none':fmtLiq(v*25.4);e2.className=v>0.005?'':'z'}
+    if(wx)renderPrecipSum();
+  }catch(err){const e2=$('pq-obs');if(e2)e2.textContent='unavailable'}
+}
 function renderPrecip(){
   const P=wx.precip,el=$('pq');
   if(!P||!P.liq){el.innerHTML='<p class="small mute">Expected amounts aren’t available for this location right now.</p>';$('pqsrc').textContent='';csum('precip','');return}
   const now=Date.now(),end=Math.max(...P.liq.map(x=>x.e)),win=[['Next 24 hours',now+864e5],['Next 48 hours',now+1728e5]].concat(end-now>2.5*864e5?[[`Next ${Math.round((end-now)/864e5)} days`,end]]:[]);
   const row=(lab,col,val,f)=>`<dt><i style="background:${col}"></i>${lab}</dt><dd class="${val>0.05?'':'z'}">${val==null?'—':f(val)}</dd>`;
-  el.innerHTML=win.map(([lab,b])=>{const lq=sumWin(P.liq,now,b),sn=sumWin(P.snow,now,b),ic=sumWin(P.ice,now,b);
+  const obsBox=`<div class="obs24"><h3>Past 24 hours <span style="font-weight:500">(radar estimate)</span></h3><dl><dt><i style="background:var(--rain)"></i>Liquid</dt><dd id="pq-obs" class="z">…</dd></dl></div>`;
+  el.innerHTML=obsBox+win.map(([lab,b])=>{const lq=sumWin(P.liq,now,b),sn=sumWin(P.snow,now,b),ic=sumWin(P.ice,now,b);
     return `<div><h3>${lab}</h3><dl>${row('Liquid','var(--rain)',lq,fmtLiq)}${row('Snow','#eef6ff;box-shadow:inset 0 0 0 1px #7fa6c8',sn,fmtSnow)}${ic>0.05?row('Ice','#9a7bd8',ic,fmtLiq):''}</dl></div>`}).join('');
-  $('pqsrc').textContent='From the '+P.src;
+  $('pqsrc').textContent='Forecast from the '+P.src;
+  fillObs();
+  renderPrecipSum();
+}
+function renderPrecipSum(){const P=wx&&wx.precip,now=Date.now();if(!P||!P.liq)return;
   {const lq=sumWin(P.liq,now,now+864e5),sn=sumWin(P.snow,now,now+864e5),ic=sumWin(P.ice,now,now+864e5);
-   csum('precip','Next 24 h: '+(lq>0.05?fmtLiq(lq):'none')+(sn>=2.54?', '+fmtSnow(sn)+' snow':'')+(ic>=0.254?', '+fmtLiq(ic)+' ice':''))}
+   csum('precip',(obsVal!=null?'Past 24 h: '+(obsVal<0.005?'none':fmtLiq(obsVal*25.4))+' · ':'')+'Next 24 h: '+(lq>0.05?fmtLiq(lq):'none')+(sn>=2.54?', '+fmtSnow(sn)+' snow':'')+(ic>=0.254?', '+fmtLiq(ic)+' ice':''))}
 }
 function renderDays(){
   {const D=wx.days,hi=D.map(d=>d.hi).filter(v=>v!=null),lo=D.map(d=>d.lo).filter(v=>v!=null),nx=D.find(d=>d.day)||D[0];
@@ -1008,6 +1025,7 @@ function totAt(ll){
   return{county:countyAt(x,y),amt,c:best==null?null:(M.kind=='rain'?qpfColor(best):SNOWC[best][2])};
 }
 function showTip(ll){
+  if(totMode=='obs24')return showObsTip(ll);
   if(totMode=='off'||!totMeta)return hideTip();
   const r=totAt(ll),M=totMeta;
   const x=ll.lng,y=ll.lat,al=showWWA?[...new Set(wwaFeats.filter(f=>inBox(x,y,f.bb)&&inGeom(x,y,f.g)).map(f=>f.e))].sort((a,b)=>hazRank(a)-hazRank(b)):[];
@@ -1018,9 +1036,36 @@ function showTip(ll){
 }
 function hideTip(){if(tip&&map)map.closeTooltip(tip)}
 function hookTip(){
-  map.on('mousemove',e=>{if(totMode=='off'||!totFeats)return;tipLL=e.latlng;if(tipRaf)return;tipRaf=requestAnimationFrame(()=>{tipRaf=0;showTip(tipLL)})});
+  map.on('mousemove',e=>{if(totMode=='off'||(totMode!='obs24'&&!totFeats))return;tipLL=e.latlng;if(tipRaf)return;tipRaf=requestAnimationFrame(()=>{tipRaf=0;showTip(tipLL)})});
   map.on('mouseout',hideTip);
   map.on('click',e=>{if(totMode!='off')showTip(e.latlng)});
+}
+// ---- Radar-estimated precipitation, past 24 hours: NWS River Forecast Center QPE (radar + gauges + satellite, ~4 km) ----
+const RFC='https://mapservices.weather.noaa.gov/raster/rest/services/obs/rfc_qpe/MapServer',RFC_LAYER=28;  // "Last 24 Hours Observed" image sublayer
+const QPEtile=window.L&&L.TileLayer.extend({getTileUrl(c){const b=this._tileCoordsToBounds(c),sw=L.CRS.EPSG3857.project(b.getSouthWest()),ne=L.CRS.EPSG3857.project(b.getNorthEast());
+  return `${RFC}/export?`+new URLSearchParams({bbox:[sw.x,sw.y,ne.x,ne.y].map(v=>v.toFixed(1)).join(','),bboxSR:'3857',imageSR:'3857',size:'256,256',layers:'show:'+RFC_LAYER,format:'png32',transparent:'true',f:'image',_:Math.floor(Date.now()/1800000)})}});
+const qpeCache={};
+async function qpeAt(lat,lon){
+  const k=lat.toFixed(2)+','+lon.toFixed(2);if(qpeCache[k]&&Date.now()-qpeCache[k].at<900000)return qpeCache[k].v;
+  const j=await getJSON(`${RFC}/identify?`+new URLSearchParams({geometry:`${lon},${lat}`,geometryType:'esriGeometryPoint',sr:'4326',layers:'all:'+RFC_LAYER,tolerance:'1',mapExtent:`${lon-.5},${lat-.5},${lon+.5},${lat+.5}`,imageDisplay:'400,400,96',returnGeometry:'false',f:'json'}));
+  let v=null;(j.results||[]).forEach(r=>{const a=r.attributes||{};for(const key in a){if(/pixel|value/i.test(key)){const n=parseFloat(a[key]);if(!isNaN(n)){v=n;break}}}});
+  if(v!=null&&(v<0||v>100))v=0;               // no-data cells count as no precipitation
+  qpeCache[k]={at:Date.now(),v};return v;
+}
+let qpeLegend=null;
+async function qpeLegendHTML(){
+  if(!qpeLegend){const j=await getJSON(`${RFC}/legend?f=json`);const L2=(j.layers||[]).find(l=>l.layerId==RFC_LAYER);qpeLegend=(L2?.legend||[]).filter(x=>x.imageData&&x.label&&!/no data/i.test(x.label))}
+  const conv=t=>units=='F'?t.replace(/(\d*\.?\d+)/g,m=>m)+'″':t.replace(/(\d*\.?\d+)/g,m=>String(Math.round(parseFloat(m)*25.4*10)/10))+' mm';
+  return qpeLegend.map(x=>`<span><img src="data:${x.contentType||'image/png'};base64,${x.imageData}" alt="" width="16" height="12" style="border-radius:2px">${esc(conv(x.label.replace(/\s*-\s*/,'–').replace(/inches?|in\b/gi,'').trim()))}</span>`).join('');
+}
+let tipT=null;
+async function showObsTip(ll){
+  const x=ll.lng,y=ll.lat,county=countyAt(x,y);
+  const al=showWWA?[...new Set(wwaFeats.filter(f=>inBox(x,y,f.bb)&&inGeom(x,y,f.g)).map(f=>f.e))].sort((a,b)=>hazRank(a)-hazRank(b)):[];
+  const body=v=>`${county?`<b>${esc(county)}</b><br>`:''}Past 24 h radar estimate: <b>${v}</b><br><span class="tsub">NWS radar, gauge-corrected</span>`+(al.length?`<div class="tal">${al.slice(0,3).map(e=>`<span><i style="background:${hazColor(e)}"></i>${esc(e)}</span>`).join('')}<span class="tsub">Click for alert details</span></div>`:'');
+  if(!tip)tip=L.tooltip({direction:'top',offset:[0,-14],className:'tottip',opacity:1});
+  tip.setContent(body('…'));map.openTooltip(tip,ll);
+  clearTimeout(tipT);tipT=setTimeout(async()=>{try{const v=await qpeAt(y,x);if(totMode=='obs24'&&tip.getLatLng()&&tip.getLatLng().equals(ll)){tip.setContent(body(v==null?'no data':v<0.005?'none':fmtLiq(v*25.4)));}}catch(e){tip.setContent(body('unavailable'))}},350);
 }
 // ---- Forecast totals on the map: WPC rainfall (QPF) or NWS snowfall, drawn under the radar ----
 const WPCQ='https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_qpf/MapServer';
@@ -1043,6 +1088,14 @@ async function loadTotals(){
   const qs=of=>new URLSearchParams({where:'1=1',geometry:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>v.toFixed(3)).join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:of,outSR:'4326',returnGeometry:'true',maxAllowableOffset:((b.getEast()-b.getWest())/px).toFixed(4),f:'geojson'});
   $('totlegend').innerHTML='<span class="tl"><em class="mute">Loading forecast totals…</em></span>';
   try{
+    if(totMode=='obs24'){
+      totFeats=[];totMeta={kind:'obs24'};
+      totLayer.clearLayers();if(QPEtile)new QPEtile('',{pane:'totals',opacity:.75,maxNativeZoom:9}).addTo(totLayer);
+      let key='';try{key=await qpeLegendHTML()}catch(e){}
+      if(seq!=totSeq)return;
+      $('totlegend').innerHTML=`<span class="tl"><b>Radar estimate, past 24 hours</b>${key}<em class="mute">Hover or tap the map for the amount at any spot. NWS River Forecast Center radar estimate, corrected with rain gauges and satellite; updated hourly. <a href="https://water.noaa.gov/" target="_blank" rel="noopener">NWS water.noaa.gov ↗</a></em></span>`;
+      return;
+    }
     if(totMode=='rain'){
       const j=await getJSON(`${WPCQ}/${rainPer}/query?`+qs('qpf,valid_time,start_time,end_time'),{cache:'no-store'});if(seq!=totSeq)return;
       const F=(j.features||[]).filter(f=>f.geometry&&+f.properties?.qpf>0).sort((x,y)=>x.properties.qpf-y.properties.qpf);
