@@ -182,7 +182,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tog{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.tog input{width:20px;height:20px;accent-color:var(--acc)}
 .rleg .md{border:2px dashed #1e88e5}
-.hzl{display:flex;flex-wrap:wrap;gap:4px 12px;flex-basis:100%}.hz{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.hz i{width:14px;height:14px;border-radius:3px;border:1px solid #0003;display:inline-block}
+.hzl{display:flex;flex-wrap:wrap;gap:4px 12px;flex-basis:100%}
+.sel{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit}.sel[hidden]{display:none}
+.tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-basis:100%}.tl b{font-weight:600;color:var(--ink);margin-right:6px}.tl span{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;margin-right:6px}.tl i{width:16px;height:12px;border-radius:2px;display:inline-block;border:1px solid #0003}.tl em{font-style:normal;flex-basis:100%;font-size:13px}.tl a{color:var(--acc)}.hz{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.hz i{width:14px;height:14px;border-radius:3px;border:1px solid #0003;display:inline-block}
 .rleg.pt .dbz{display:none}
 .ptkey{display:none;flex-basis:100%}.rleg.pt .ptkey{display:block}
 .ptkey{gap:6px 18px;align-items:center}.rleg.pt .ptkey{display:flex;flex-wrap:wrap}
@@ -204,8 +206,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><span class="small mute">SPC outlook on map</span>
     <div class="seg" id="olseg" role="group" aria-label="SPC outlook overlay"><button data-d="0">Off</button><button data-d="1">Day 1</button><button data-d="2">Day 2</button><button data-d="3">Day 3</button></div>
     <label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label></div>
+  <div class="layers"><span class="small mute">Forecast totals on map</span>
+    <div class="seg" id="totseg" role="group" aria-label="Forecast totals layer"><button data-t="off">Off</button><button data-t="rain">Rain</button><button data-t="snow">Snow</button></div>
+    <select id="rainper" class="sel" aria-label="Rainfall period"><option value="1">Next 24 h</option><option value="8">Next 48 h</option><option value="9">Next 3 days</option><option value="10">Next 5 days</option><option value="11">Next 7 days</option></select></div>
   <div id="map" role="region" aria-label="Radar map"></div>
-  <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span><span class="w md"></span>Mesoscale discussion</span><span id="ollegend"></span><span id="hazlegend" class="hzl"></span></div>
+  <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span><span class="w md"></span>Mesoscale discussion</span><span id="ollegend"></span><span id="totlegend" class="hzl"></span><span id="hazlegend" class="hzl"></span></div>
   <p class="small mute" id="rnote" style="margin:8px 0 0">Quality-controlled radar (clutter removed) for about the last hour. Hover a county for its name; scroll-zoom works after you click the map.</p></section>
 
 <style>
@@ -282,7 +287,7 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <section class="card"><h2>Next 24 hours</h2><div class="fig" id="hourly"><svg id="hsvg" role="img" aria-label="Hourly temperature and chance of precipitation"></svg></div>
 <div class="legend"><span><i style="background:var(--ink)"></i>Temperature</span><span><i style="background:var(--rain);opacity:.5"></i>Chance of precipitation</span></div></section>
 <section class="card"><h2>7-day forecast</h2><div class="days" id="days"></div></section>
-<p class="small mute">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p>
+<p class="small mute">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Rainfall totals map from the Weather Prediction Center; snowfall totals map from the NWS forecast via Esri Living Atlas. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
@@ -697,8 +702,8 @@ function initMap(){
   map.attributionControl.addAttribution('Radar: NOAA/NWS MRMS · Future radar: HRRR via Iowa Environmental Mesonet · Boundaries: US Census');
   alertLayer=L.layerGroup().addTo(map);savedLayer=L.layerGroup().addTo(map);
   map.on('focus',()=>map.scrollWheelZoom.enable());map.on('blur',()=>map.scrollWheelZoom.disable());
-  map.on('zoomend moveend',drawCities);map.on('zoomend moveend',siteCheck);map.on('zoomend moveend',wwaCheck);
-  drawBase();loadSites();buildRadar();loadWWA();
+  map.on('zoomend moveend',drawCities);map.on('zoomend moveend',siteCheck);map.on('zoomend moveend',wwaCheck);map.on('zoomend moveend',totCheck);
+  drawBase();loadSites();buildRadar();loadWWA();setTimeout(loadTotals,0);
   return true;
 }
 async function drawBase(){
@@ -963,6 +968,48 @@ $('wwatog').onchange=e=>{showWWA=e.target.checked;store.set('wd.wwa',showWWA);if
 $('mdtog').checked=showMD;
 $('mdtog').onchange=e=>{showMD=e.target.checked;store.set('wd.md',showMD);drawMDs()};
 
+// ---- Forecast totals on the map: WPC rainfall (QPF) or NWS snowfall, drawn under the radar ----
+const WPCQ='https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_qpf/MapServer';
+const SNOWQ='https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/NDFD_SnowFall_v1/FeatureServer/2';
+const QPFC=[[0.01,'#7FFF00'],[0.1,'#00FF00'],[0.25,'#088B00'],[0.5,'#104E8B'],[0.75,'#1E90FF'],[1,'#00B2EE'],[1.25,'#00EEEE'],[1.5,'#8968CD'],[1.75,'#912CEE'],[2,'#8B008B'],[2.5,'#8B0000'],[3,'#FF0000'],[4,'#EE4000'],[5,'#FF7F00'],[7,'#CE8500'],[10,'#FFD700'],[15,'#FFFF00'],[20,'#FFC0B7']];
+const SNOWC={1:[0,1,'#bfd9ee'],2:[1,2,'#8cbfe6'],3:[2,3,'#5aa1d8'],6:[3,6,'#2b72c2'],12:[6,12,'#7b58c9'],18:[12,18,'#a33fc4'],24:[18,24,'#b02a8f'],36:[24,36,'#7a1a5e'],999:[36,null,'#4a0b3a']};
+const qpfColor=v=>{let c=QPFC[0][1];QPFC.forEach(([t,col])=>{if(v>=t-1e-6)c=col});return c};
+const inLab=v=>units=='F'?(v<1?v.toFixed(2).replace(/^0/,''):(+v.toFixed(2)).toString())+'″':(v*25.4<10?(v*25.4).toFixed(1):Math.round(v*25.4))+' mm';
+const snLab=(a,b)=>units=='F'?(b==null?`${a}″+`:`${a}–${b}″`):(b==null?`${Math.round(a*2.54)} cm+`:`${Math.round(a*2.54)}–${Math.round(b*2.54)} cm`);
+const anyTime=v=>{if(v==null||v==='')return null;if(typeof v=='number')return v;const t=Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(v)?v:String(v).replace(' ','T')+'Z');return isNaN(t)?null:t};
+let totMode=store.get('wd.tot','off'),rainPer=store.get('wd.rainper','9'),totLayer=null,totSeq=0,totT=null;
+function totUI(){document.querySelectorAll('#totseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==totMode));$('rainper').hidden=totMode!='rain';$('rainper').value=rainPer}
+async function loadTotals(){
+  totUI();if(!map)return;
+  if(!totLayer){map.createPane('totals').style.zIndex=180;totLayer=L.layerGroup().addTo(map)}
+  const seq=++totSeq;
+  if(totMode=='off'){totLayer.clearLayers();$('totlegend').innerHTML='';return}
+  const b=map.getBounds().pad(.2),px=map.getSize().x||800;
+  const qs=of=>new URLSearchParams({where:'1=1',geometry:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>v.toFixed(3)).join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:of,outSR:'4326',returnGeometry:'true',maxAllowableOffset:((b.getEast()-b.getWest())/px).toFixed(4),f:'geojson'});
+  $('totlegend').innerHTML='<span class="tl"><em class="mute">Loading forecast totals…</em></span>';
+  try{
+    if(totMode=='rain'){
+      const j=await getJSON(`${WPCQ}/${rainPer}/query?`+qs('qpf,valid_time,start_time,end_time'),{cache:'no-store'});if(seq!=totSeq)return;
+      const F=(j.features||[]).filter(f=>f.geometry&&+f.properties?.qpf>0).sort((x,y)=>x.properties.qpf-y.properties.qpf);
+      totLayer.clearLayers();
+      F.forEach(f=>{const c=qpfColor(+f.properties.qpf);L.geoJSON(f.geometry,{pane:'totals',interactive:false,style:{color:c,weight:.8,opacity:.9,fillColor:c,fillOpacity:.5}}).addTo(totLayer)});
+      const vals=[...new Set(F.map(f=>+f.properties.qpf))].sort((a,b)=>a-b),p=F[0]?.properties||{},end=anyTime(p.end_time),per=$('rainper').selectedOptions[0].textContent;
+      $('totlegend').innerHTML=`<span class="tl"><b>Rain / liquid, ${per.toLowerCase()}</b>${vals.length?vals.map(v=>`<span><i style="background:${qpfColor(v)}"></i>${inLab(v)}</span>`).join(''):'<span class="mute">No measurable precipitation forecast in view</span>'}<em class="mute">Weather Prediction Center forecast${end?`, through ${tFmt(new Date(end))}`:''}. Liquid includes melted snow. <a href="https://www.wpc.ncep.noaa.gov/qpf/qpf2.shtml" target="_blank" rel="noopener">WPC rainfall maps ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
+    }else{
+      const j=await getJSON(`${SNOWQ}/query?`+qs('grid_code,label,fromdate,todate'),{cache:'no-store'});if(seq!=totSeq)return;
+      const F=(j.features||[]).filter(f=>f.geometry&&SNOWC[f.properties?.grid_code]).sort((x,y)=>x.properties.grid_code-y.properties.grid_code);
+      totLayer.clearLayers();
+      F.forEach(f=>{const g=f.properties.grid_code,c=SNOWC[g][2];L.geoJSON(f.geometry,{pane:'totals',interactive:false,style:{color:c,weight:.8,opacity:.9,fillColor:c,fillOpacity:g==1?.35:.55}}).addTo(totLayer)});
+      const codes=[...new Set(F.map(f=>f.properties.grid_code))].sort((a,b)=>a-b),p=F[0]?.properties||{},end=anyTime(p.todate);
+      $('totlegend').innerHTML=`<span class="tl"><b>Snowfall total</b>${codes.length?codes.map(g=>`<span><i style="background:${SNOWC[g][2]}"></i>${snLab(SNOWC[g][0],SNOWC[g][1])}</span>`).join(''):'<span class="mute">No snow forecast in view</span>'}<em class="mute">National Weather Service forecast${end?`, through ${tFmt(new Date(end))}`:', next 3 days'}. <a href="https://www.wpc.ncep.noaa.gov/wwd/winter_wx.shtml" target="_blank" rel="noopener">WPC winter forecasts ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
+    }
+  }catch(e){if(seq==totSeq){totLayer.clearLayers();$('totlegend').innerHTML='<span class="tl"><em class="mute">Couldn’t load forecast totals right now. They’ll try again on the next refresh.</em></span>'}}
+}
+function totCheck(){if(totMode=='off')return;clearTimeout(totT);totT=setTimeout(loadTotals,700)}
+$('totseg').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b||b.dataset.t==totMode)return;totMode=b.dataset.t;store.set('wd.tot',totMode);loadTotals()};
+$('rainper').onchange=e=>{rainPer=e.target.value;store.set('wd.rainper',rainPer);loadTotals()};
+totUI();
+
 let loadSeq=0;
 async function load(){
   const seq=++loadSeq;store.set('wd.current',cur);
@@ -1020,7 +1067,7 @@ $('uF').setAttribute('aria-pressed',units=='F');$('uC').setAttribute('aria-press
 
 load();refreshSaved();loadSPC();
 setInterval(()=>{load();refreshSaved();buildRadar();loadWWA()},300000);
-setInterval(()=>{loadSPC()},600000);
+setInterval(()=>{loadSPC();loadTotals()},600000);
 }
 </script>
 </body>
