@@ -243,6 +243,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .rleg .a{border-color:var(--watch)}
 .leaflet-container{font:14px Barlow,system-ui,sans-serif}
 .rctl[hidden]{display:none}
+.rstamp{background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;box-shadow:0 4px 14px #0004;text-align:right;pointer-events:none;min-width:7em}
+.rstamp[hidden]{display:none}.rstamp span{display:block;font-size:12px;color:var(--mute);white-space:nowrap}.rstamp b{display:block;font:600 24px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rstamp.fut{border-color:#f5a623}.rstamp.fut span{color:#f5a623}
+@media(max-width:600px){.rstamp{padding:4px 9px;min-width:0}.rstamp b{font-size:19px}}
 .ropts{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.ropts .layers:last-child{margin-bottom:0}
 .layers{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -275,11 +279,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <section class="card" id="radar"><div class="rhead"><h2>Radar</h2>
   <div class="rctl" id="rctl"><button id="rfirst" aria-label="First frame" title="First frame"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="5" width="2.6" height="14" rx="1" fill="currentColor"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg></button><button id="rplay" aria-label="Pause radar loop">❚❚</button><button id="rlast" aria-label="Last frame" title="Last frame"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5.5v13L15 12z" fill="currentColor"/><rect x="16.4" y="5" width="2.6" height="14" rx="1" fill="currentColor"/></svg></button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar time"><span id="rtime">Latest</span></div></div>
   <div id="map" role="region" aria-label="Radar map"></div>
-  <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span><span class="w md"></span>Mesoscale discussion</span><span id="totlegend" class="hzl"></span><span id="hazlegend" class="hzl"></span></div>
+  <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span id="totlegend" class="hzl"></span><span id="hazlegend" class="hzl"></span></div>
   <div class="ropts" aria-label="Radar options">
   <div class="layers"><div class="seg" id="rmode" role="group" aria-label="Radar time range"><button data-m="past">Past hour</button><button data-m="f6">Next 6 h</button><button data-m="f18">Next 18hr</button></div>
     <label class="tog" id="hrwrap"><input type="checkbox" id="hires"> High-res when zoomed in</label></div>
-  <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label><label class="tog" id="sastog-w" hidden><input type="checkbox" id="sastog"> Store locations</label></div>
+  <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><label class="tog" id="sastog-w" hidden><input type="checkbox" id="sastog"> Store locations</label></div>
   <div class="layers"><span class="small mute">Precip totals on map</span>
     <div class="seg" id="totseg" role="group" aria-label="Precipitation totals layer"><button data-t="off">Off</button><button data-t="obs24">Past 24 h</button><button data-t="rain">Rain</button><button data-t="snow">Snow</button></div>
     <select id="rainper" class="sel" aria-label="Forecast period"><option value="1">Next 24 h</option><option value="8">Next 48 h</option><option value="9">Next 3 days</option><option value="10">Next 5 days</option><option value="11">Next 7 days</option></select></div>
@@ -341,7 +345,8 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="risk" id="risk"><p class="mute">Loading outlooks…</p></div>
   <div id="spcmap" role="region" aria-label="Severe weather outlook map"></div>
   <div class="elg" id="spclg"></div>
-  <p class="small mute" id="spcvalid" style="margin:8px 0 14px"></p>
+  <label class="tog" style="margin-top:4px"><input type="checkbox" id="mdtog"> Show mesoscale discussions on the Day 1 map</label>
+  <p class="small mute" id="spcvalid" style="margin:4px 0 14px"></p>
   <div class="spctxt" id="dytext"></div>
   <h3>Mesoscale discussions</h3>
   <div class="mdl" id="mds"><p class="mute">Loading…</p></div></section>
@@ -886,6 +891,8 @@ function initMap(){
   setPal();
   [['land',150],['wwafill',175],['borders',380],['hover',390]].forEach(([n,z])=>{map.createPane(n).style.zIndex=z});
   map.getPane('borders').style.pointerEvents='none';
+  // time stamp on the map, so the frame time stays in view while the loop plays
+  const sc=L.control({position:'topright'});sc.onAdd=()=>{stampEl=L.DomUtil.create('div','rstamp');stampEl.setAttribute('aria-live','off');stampEl.hidden=true;return stampEl};sc.addTo(map);
   map.attributionControl.addAttribution('Radar: NOAA/NWS MRMS · Future radar: HRRR via Iowa Environmental Mesonet · Boundaries: US Census');
   alertLayer=L.layerGroup().addTo(map);savedLayer=L.layerGroup().addTo(map);
   map.on('focus',()=>map.scrollWheelZoom.enable());map.on('blur',()=>map.scrollWheelZoom.disable());
@@ -955,6 +962,7 @@ async function buildRadar(){
     radarSrc=site;const last=times.length-1,bust=Math.floor(Date.now()/120000);
     layers=times.map((t,i)=>L.tileLayer.wms(url,{layers:lay,format:'image/png',transparent:true,version:'1.3.0',...(t&&i<last?{time:new Date(t).toISOString()}:{_:bust})}));
     lab=times.map((t,i)=>i==last?'Now':(approx?'≈ ':'')+clock(t));
+    stamps=times.map((t,i)=>i==last?{k:'Radar · latest',t:t?clock(t):(approx?'≈ ':'')+clock(Date.now())}:{k:'Radar',t:(approx?'≈ ':'')+clock(t)});
     frame=holdAt=last;
     const sn=site&&SITES.find(x=>x.id.toLowerCase()==site);
     note=site?`High-resolution radar from ${site.toUpperCase()}${sn?` (${sn.name})`:''}, the nearest radar site, for about the last hour. This view is unfiltered, so birds, bugs or ground clutter can show near the radar. Zoom out for the filtered national mosaic.`:'Observed radar, quality-controlled (clutter removed), for about the last hour.'+(hires?' Zoom in for high-resolution radar from the nearest radar site.':'');
@@ -966,6 +974,7 @@ async function buildRadar(){
     const prod=ptype?'REFP':'REFD',v=init?Math.floor(init/60000):'x';
     layers=fs.map(f=>L.tileLayer(`${IEM}/cache/tile.py/1.0.0/hrrr::${prod}-F${String(f).padStart(4,'0')}-0/{z}/{x}/{y}.png?v=${v}`,{maxNativeZoom:7}));radarSrc='';
     lab=fs.map(f=>{const t=base+f*60000;return clock(t)+' · '+ahead(t-now)});
+    stamps=fs.map(f=>{const t=base+f*60000,a=ahead(t-now);return{k:'Future radar (HRRR model)'+(a=='next'?'':' · '+a),t:clock(t),f:1}});
     frame=holdAt=0;
     note=`Future radar is the HRRR computer model’s simulated radar${init?`, run from ${clock(init)}`:''}. It shows the likely pattern and timing, not exact storm positions; trust warnings and the NWS forecast over it.${ptype?' Colors show precipitation type; see the key below.':''}`;
   }
@@ -980,7 +989,9 @@ async function buildRadar(){
   showFrame(frame);setPlay(playing&&layers.length>1);
   csum('radar',rmode=='past'?'Past hour':rmode=='f6'?'Next 6 hours (model)':'Next 18 hours (model)');
 }
-function showFrame(i){frame=i;radarLayers.forEach((l,k)=>l.setOpacity(k==i?.8:0));$('rslide').value=i;$('rtime').textContent=labels[i]||''}
+let stamps=[],stampEl=null;
+function showFrame(i){frame=i;radarLayers.forEach((l,k)=>l.setOpacity(k==i?.8:0));$('rslide').value=i;$('rtime').textContent=labels[i]||'';
+  const st=stamps[i];if(stampEl){stampEl.hidden=!st;if(st){stampEl.classList.toggle('fut',!!st.f);stampEl.innerHTML=`<span>${esc(st.k)}</span><b>${esc(st.t)}</b>`}}}
 function setPlay(on){
   playing=on;clearInterval(rtick);
   $('rplay').textContent=on?'❚❚':'▶';$('rplay').setAttribute('aria-label',on?'Pause radar loop':'Play radar loop');
@@ -1153,7 +1164,7 @@ function spcCities(){
 const spcAt=(d,lat,lon)=>{let r=0;(outlooks[d]||[]).forEach(f=>{if(f.dn>r&&inGeom(lon,lat,f.geom))r=f.dn});return r};
 function spcShowTip(ll,click){
   if(!smap)return;const r=spcAt(spcDay,ll.lat,ll.lng),c=r?CAT[r]:null,county=countyAt(ll.lng,ll.lat);
-  const md=spcDay==1&&mds?mds.filter(m=>inGeom(ll.lng,ll.lat,m.geom)):[];
+  const md=spcDay==1&&showMD&&mds?mds.filter(m=>inGeom(ll.lng,ll.lat,m.geom)):[];
   const html=`${county?`<b>${esc(county)}</b><br>`:''}<span class="tsw" style="background:${c?c[2]:'transparent'}"></span>Day ${spcDay}: <b>${c?c[1]+(r>2?' risk':''):'No thunderstorms expected'}</b>${c?`<br><span class="tsub">${SPC_LEVEL[r]}</span>`:''}`+
     (md.length?`<div class="tal">${md.map(m=>`<span><i style="background:#1e88e5"></i>Mesoscale Discussion ${m.num??''}</span>`).join('')}<span class="tsub">${click?'Opening the discussion below':'Click to read the discussion'}</span></div>`:'');
   if(!spcTip)spcTip=L.tooltip({direction:'top',offset:[0,-14],className:'tottip',opacity:1});
@@ -1163,24 +1174,17 @@ function spcShowTip(ll,click){
 function drawOutlook(){
   // key and valid times (shown even before the map is opened)
   const o=outlooks[spcDay],lg=$('spclg');
-  if(lg)lg.innerHTML=[2,3,4,5,6,8].map(k=>`<span><i style="background:${CAT[k][2]};border-color:${CAT[k][3]}"></i>${CAT[k][1]}${k>2?` (${SPC_LEVEL[k].replace('Level ','')})`:''}</span>`).join('')+(spcDay==1?'<span><i style="background:transparent;border:2px dashed #1e88e5"></i>Mesoscale discussion</span>':'');
+  if(lg)lg.innerHTML=[2,3,4,5,6,8].map(k=>`<span><i style="background:${CAT[k][2]};border-color:${CAT[k][3]}"></i>${CAT[k][1]}${k>2?` (${SPC_LEVEL[k].replace('Level ','')})`:''}</span>`).join('')+(spcDay==1&&showMD?'<span><i style="background:transparent;border:2px dashed #1e88e5"></i>Mesoscale discussion</span>':'');
   const v=$('spcvalid');if(v){const f=o&&o[0];v.textContent=!o?'':`Day ${spcDay} outlook`+(f&&f.valid&&f.expire?`, valid ${tFmt(f.valid)} to ${tFmt(f.expire)}`:'')+(o.length?'':' · no thunderstorm areas this day')+'. Tap a day above to map it.'}
   if(!smap)return;spcLayer.clearLayers();
   if(o)o.slice().sort((a,b)=>a.dn-b.dn).forEach(f=>{const c=CAT[f.dn];
     L.geoJSON(f.geom,{interactive:false,style:{color:c[3],weight:1.6,fillColor:c[2],fillOpacity:isDark()?.38:.45}}).addTo(spcLayer)});
-  if(spcDay==1&&mds)mds.forEach(m=>L.geoJSON(m.geom,{interactive:false,style:{color:'#1e88e5',weight:2.5,dashArray:'7 5',fillColor:'#1e88e5',fillOpacity:.06}}).addTo(spcLayer));
+  if(spcDay==1&&showMD&&mds)mds.forEach(m=>L.geoJSON(m.geom,{interactive:false,style:{color:'#1e88e5',weight:2.5,dashArray:'7 5',fillColor:'#1e88e5',fillOpacity:.06}}).addTo(spcLayer));
   if(spcMk)smap.removeLayer(spcMk);
   const s2=saved.filter(x=>idOf(x)!=idOf(cur)).map(x=>L.circleMarker([x.lat,x.lon],{radius:5,color:'#fff',weight:2,fillColor:'#5b6873',fillOpacity:1,interactive:false}).bindTooltip(...lbl(x.label||x.name)));
   spcMk=L.layerGroup([...s2,L.circleMarker([cur.lat,cur.lon],{radius:7,color:'#fff',weight:3,fillColor:'#2f9fd6',fillOpacity:1,interactive:false}).bindTooltip(...lbl((saved.find(x=>idOf(x)==idOf(cur))||{}).label||cur.name))]).addTo(smap);
 }
-function drawMDs(){
-  if(!map)return;
-  if(!mdLayer)mdLayer=L.layerGroup().addTo(map);
-  mdLayer.clearLayers();$('mdtog').checked=showMD;
-  if(!showMD||!mds)return;
-  mds.forEach(m=>L.geoJSON(m.geom,{style:{color:'#1e88e5',weight:2.5,dashArray:'7 5',fillColor:'#1e88e5',fillOpacity:.06}})
-    .bindTooltip(`Mesoscale Discussion ${m.num??''}${m.concern?' · '+esc(m.concern):''}`,{sticky:true}).on('click',()=>openMD(m.num)).addTo(mdLayer));
-}
+function drawMDs(){drawOutlook()}   // discussions now live on the SPC map
 function openMD(n){const d=$('md-'+n);if(d){d.open=true;d.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})}}
 function renderSPC(){
   const us=!cur.country||cur.country=='US';
@@ -1212,7 +1216,7 @@ $('risk').onclick=async e=>{const b=e.target.closest('button[data-d]');if(!b)ret
 $('wwatog').checked=showWWA;
 $('wwatog').onchange=e=>{showWWA=e.target.checked;store.set('wd.wwa',showWWA);if(showWWA){wwaOK=false;loadWWA()}else loadWWA()};
 $('mdtog').checked=showMD;
-$('mdtog').onchange=e=>{showMD=e.target.checked;store.set('wd.md',showMD);drawMDs()};
+$('mdtog').onchange=e=>{showMD=e.target.checked;store.set('wd.md',showMD);drawOutlook()};
 
 // Hover (or tap) the rain/snow totals map for the projected amount at that spot
 let wwaFeats=[],countyFeats=null,totFeats=[],totMeta=null,tip=null,tipRaf=0,tipLL=null;
