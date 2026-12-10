@@ -240,7 +240,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-width:64px;background:var(--card)}.seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.tog{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.tog[hidden]{display:none}.tog input{width:20px;height:20px;accent-color:var(--acc)}
 .rleg .md{border:2px dashed #1e88e5}
 .hzl{display:flex;flex-wrap:wrap;gap:4px 12px;flex-basis:100%}
 .sel{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit}.sel[hidden]{display:none}
@@ -270,7 +270,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     <label class="tog" id="hrwrap"><input type="checkbox" id="hires"> High-res when zoomed in</label></div>
   <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><span class="small mute">SPC outlook on map</span>
     <div class="seg" id="olseg" role="group" aria-label="SPC outlook overlay"><button data-d="0">Off</button><button data-d="1">Day 1</button><button data-d="2">Day 2</button><button data-d="3">Day 3</button></div>
-    <label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label></div>
+    <label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label><label class="tog" id="sastog-w" hidden><input type="checkbox" id="sastog"> Store locations</label></div>
   <div class="layers"><span class="small mute">Precip totals on map</span>
     <div class="seg" id="totseg" role="group" aria-label="Precipitation totals layer"><button data-t="off">Off</button><button data-t="obs24">Past 24 h</button><button data-t="rain">Rain</button><button data-t="snow">Snow</button></div>
     <select id="rainper" class="sel" aria-label="Rainfall period"><option value="1">Next 24 h</option><option value="8">Next 48 h</option><option value="9">Next 3 days</option><option value="10">Next 5 days</option><option value="11">Next 7 days</option></select></div>
@@ -1482,6 +1482,7 @@ async function saImport(file){
   return{added,failed};
 }
 function saDrawMap(){
+  const w=$('sastog-w');if(w){w.hidden=!(sa.key&&sa.cfg);$('sastog').checked=sa.map}
   if(!map)return;
   if(!sa.layer)sa.layer=L.layerGroup().addTo(map);sa.layer.clearLayers();
   if(!sa.map||!sa.cfg||!sa.key)return;const act=saActive();
@@ -1491,6 +1492,7 @@ function saDrawMap(){
 }
 async function saLoadSum(){if(!sa.key)return;try{sa.sum=await saFetch('/summary');sa.sumErr=''}catch(e){sa.sumErr='Couldn’t load the summary: '+e.message}saRender()}
 function saStartPoll(){clearInterval(sa.poll);sa.poll=setInterval(saPoll,60000)}
+$('sastog').onchange=e=>{sa.map=e.target.checked;store.set('wd.sa.map',sa.map);const t=$('sa-maptog');if(t)t.checked=sa.map;saDrawMap()};
 $('sa-main').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName=='INPUT'||b.tagName=='SELECT')return;
   const a=b.dataset.act,p=b.dataset.p;
