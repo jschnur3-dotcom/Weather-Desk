@@ -236,6 +236,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .rleg .a{border-color:var(--watch)}
 .leaflet-container{font:14px Barlow,system-ui,sans-serif}
 .rctl[hidden]{display:none}
+.ropts{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.ropts .layers:last-child{margin-bottom:0}
 .layers{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-width:64px;background:var(--card)}.seg button+button{border-left:1px solid var(--line)}
@@ -266,16 +267,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 </style>
 <section class="card" id="radar"><div class="rhead"><h2>Radar</h2>
   <div class="rctl" id="rctl"><button id="rfirst" aria-label="First frame" title="First frame"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="5" width="2.6" height="14" rx="1" fill="currentColor"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg></button><button id="rplay" aria-label="Pause radar loop">❚❚</button><button id="rlast" aria-label="Last frame" title="Last frame"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5.5v13L15 12z" fill="currentColor"/><rect x="16.4" y="5" width="2.6" height="14" rx="1" fill="currentColor"/></svg></button><input type="range" id="rslide" min="0" max="0" value="0" aria-label="Radar time"><span id="rtime">Latest</span></div></div>
+  <div id="map" role="region" aria-label="Radar map"></div>
+  <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span><span class="w md"></span>Mesoscale discussion</span><span id="totlegend" class="hzl"></span><span id="hazlegend" class="hzl"></span></div>
+  <div class="ropts" aria-label="Radar options">
   <div class="layers"><div class="seg" id="rmode" role="group" aria-label="Radar time range"><button data-m="past">Past hour</button><button data-m="f6">Next 6 h</button><button data-m="f18">Next 18hr</button></div>
     <label class="tog" id="hrwrap"><input type="checkbox" id="hires"> High-res when zoomed in</label></div>
-  <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><span class="small mute">SPC outlook on map</span>
-    <div class="seg" id="olseg" role="group" aria-label="SPC outlook overlay"><button data-d="0">Off</button><button data-d="1">Day 1</button><button data-d="2">Day 2</button><button data-d="3">Day 3</button></div>
-    <label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label><label class="tog" id="sastog-w" hidden><input type="checkbox" id="sastog"> Store locations</label></div>
+  <div class="layers"><label class="tog"><input type="checkbox" id="wwatog"> Watches &amp; warnings</label><label class="tog"><input type="checkbox" id="mdtog"> Mesoscale discussions</label><label class="tog" id="sastog-w" hidden><input type="checkbox" id="sastog"> Store locations</label></div>
   <div class="layers"><span class="small mute">Precip totals on map</span>
     <div class="seg" id="totseg" role="group" aria-label="Precipitation totals layer"><button data-t="off">Off</button><button data-t="obs24">Past 24 h</button><button data-t="rain">Rain</button><button data-t="snow">Snow</button></div>
     <select id="rainper" class="sel" aria-label="Forecast period"><option value="1">Next 24 h</option><option value="8">Next 48 h</option><option value="9">Next 3 days</option><option value="10">Next 5 days</option><option value="11">Next 7 days</option></select></div>
-  <div id="map" role="region" aria-label="Radar map"></div>
-  <div class="rleg" id="rleg"><span class="dbz">Light</span><i class="dbz"></i><span class="dbz">Heavy / hail</span><span class="ptkey" aria-label="Precipitation type color key"><span class="pk"><b>Rain</b><i style="background:linear-gradient(90deg,#eef8ea 0.0%,#e5f5e0 4.8%,#d6efd0 9.5%,#c7e9c0 14.3%,#b4e1ad 19.0%,#a0d99b 23.8%,#8ace88 28.6%,#73c476 33.3%,#5ab769 38.1%,#40aa5d 42.9%,#319a50 47.6%,#228a44 52.4%,#117b38 57.1%,#006c2c 61.9%,#005723 66.7%,#00441b 71.4%,#ffe81a 76.2%,#ffd710 81.0%,#ffc505 85.7%,#ffb700 90.5%,#ffab00 95.2%,#ffa000 100.0%)"></i></span><span class="pk"><b>Snow</b><i style="background:linear-gradient(90deg,#b4dae6 0.0%,#99ccdd 4.8%,#81c0d5 9.5%,#66b3cc 14.3%,#4ea6c4 19.0%,#3399bb 23.8%,#1b8db3 28.6%,#0080aa 33.3%,#0073a2 38.1%,#006699 42.9%,#005a91 47.6%,#004d88 52.4%,#003f7f 57.1%,#003377 61.9%,#00266e 66.7%,#001a66 71.4%,#8d003b 76.2%,#b80b4e 81.0%,#d81b6a 85.7%,#e53592 90.5%,#df66b0 95.2%,#cd8bc2 100.0%)"></i></span><span class="pk"><b>Freezing rain</b><i style="background:linear-gradient(90deg,#ffeee6 0.0%,#fee6da 4.8%,#fedecf 9.5%,#fdd0bc 14.3%,#fcc2aa 19.0%,#fcb499 23.8%,#fca588 28.6%,#fc9576 33.3%,#fc8767 38.1%,#fb7858 42.9%,#fb694a 47.6%,#f7593f 52.4%,#f24734 57.1%,#ec382b 61.9%,#de2b25 66.7%,#d11e1f 71.4%,#c4161c 76.2%,#b61319 81.0%,#a81016 85.7%,#940b13 90.5%,#7c0510 95.2%,#67000d 100.0%)"></i></span><span class="pk"><b>Sleet</b><i style="background:linear-gradient(90deg,#f8f6fa 0.0%,#f3f1f7 4.8%,#eeecf4 9.5%,#e6e5f1 14.3%,#dedded 19.0%,#d5d5e9 23.8%,#cacae3 28.6%,#bebfdd 33.3%,#b4b4d7 38.1%,#a9a7cf 42.9%,#9e9ac8 47.6%,#9390c3 52.4%,#8885be 57.1%,#7e79b8 61.9%,#7669af 66.7%,#6e58a7 71.4%,#66499f 76.2%,#5e3a98 81.0%,#552a90 85.7%,#4e1c8a 90.5%,#460d83 95.2%,#3f007d 100.0%)"></i></span><span class="pk pkn">Light → heavy</span></span><span><span class="w md"></span>Mesoscale discussion</span><span id="ollegend"></span><span id="totlegend" class="hzl"></span><span id="hazlegend" class="hzl"></span></div>
+  </div>
   <p class="small mute" id="rnote" style="margin:8px 0 0">Quality-controlled radar (clutter removed) for about the last hour. Hover a county for its name; scroll-zoom works after you click the map.</p></section>
 
 <style>
@@ -323,12 +324,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .mdl summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-height:32px}
 .mdl summary b{color:#1e88e5}.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--warn);color:#fff}
 .spc a{color:var(--acc)}
+#spcmap{height:380px;border-radius:12px;overflow:hidden;background:var(--line);z-index:0}
+@media(max-width:600px){#spcmap{height:300px}}
 details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:600px){.risk{grid-template-columns:minmax(0,1fr)}.risk button{min-height:0}}
 </style>
 <section class="card spc" id="spc"><div class="rhead"><h2>Severe weather outlook</h2><a class="small" href="https://www.spc.noaa.gov/" target="_blank" rel="noopener">Storm Prediction Center ↗</a></div>
   <p class="small mute" id="riskfor" style="margin:-4px 0 10px">Risk level for this location.</p>
   <div class="risk" id="risk"><p class="mute">Loading outlooks…</p></div>
+  <div id="spcmap" role="region" aria-label="Severe weather outlook map"></div>
+  <div class="elg" id="spclg"></div>
+  <p class="small mute" id="spcvalid" style="margin:8px 0 14px"></p>
   <div class="spctxt" id="dytext"></div>
   <h3>Mesoscale discussions</h3>
   <div class="mdl" id="mds"><p class="mute">Loading…</p></div></section>
@@ -839,9 +845,10 @@ const PALS={dark:{water:'#0a0f15',land:'#19212a',county:'#34404c',state:'#8795a3
 let PAL=PALS.light,baseLayers=null;
 function setPal(){const w=document.documentElement.dataset.season=='winter';PAL=PALS[(w?'w':'')+(isDark()?'dark':'light')];
   if(typeof eroRestyle=='function')try{eroRestyle()}catch(e){}
+  if(typeof spcRestyle=='function')try{spcRestyle();drawOutlook()}catch(e){}
   if(!map)return;$('map').style.background=PAL.water;
   if(baseLayers){baseLayers.land.setStyle({fillColor:PAL.land});baseLayers.county.setStyle({color:PAL.county});baseLayers.state.setStyle({color:PAL.state});baseLayers.nation.setStyle({color:PAL.state})}
-  drawCities();if(typeof drawOutlook=='function')drawOutlook();if(typeof eroRestyle=='function')eroRestyle()}
+  drawCities();if(typeof drawOutlook=='function')drawOutlook();if(typeof eroRestyle=='function')eroRestyle();if(typeof spcRestyle=='function')spcRestyle()}
 const CITIES=`1|New York|40.71|-74.01;1|Los Angeles|34.05|-118.24;1|Chicago|41.88|-87.63;1|Houston|29.76|-95.37;1|Phoenix|33.45|-112.07;1|Philadelphia|39.95|-75.17;1|San Antonio|29.42|-98.49;1|San Diego|32.72|-117.16;1|Dallas|32.78|-96.80;1|San Francisco|37.77|-122.42;1|Seattle|47.61|-122.33;1|Denver|39.74|-104.99;1|Washington|38.91|-77.04;1|Boston|42.36|-71.06;1|Atlanta|33.75|-84.39;1|Miami|25.76|-80.19;1|Minneapolis|44.98|-93.27;1|Detroit|42.33|-83.05;1|St. Louis|38.63|-90.20;1|Kansas City|39.10|-94.58;1|Omaha|41.26|-95.94;1|Des Moines|41.59|-93.62;1|Nashville|36.16|-86.78;1|Memphis|35.15|-90.05;1|New Orleans|29.95|-90.07;1|Salt Lake City|40.76|-111.89;1|Las Vegas|36.17|-115.14;1|Portland|45.52|-122.68;1|Oklahoma City|35.47|-97.52;1|Indianapolis|39.77|-86.16;1|Milwaukee|43.04|-87.91;1|Columbus|39.96|-83.00;1|Cleveland|41.50|-81.69;1|Cincinnati|39.10|-84.51;1|Pittsburgh|40.44|-80.00;1|Charlotte|35.23|-80.84;1|Jacksonville|30.33|-81.66;1|Tampa|27.95|-82.46;1|Orlando|28.54|-81.38;1|Austin|30.27|-97.74;1|El Paso|31.76|-106.49;1|Albuquerque|35.08|-106.65;1|Tucson|32.22|-110.97;1|Boise|43.62|-116.20;1|Billings|45.78|-108.50;1|Fargo|46.88|-96.79;1|Sioux Falls|43.54|-96.73;1|Wichita|37.69|-97.34;1|Little Rock|34.75|-92.29;1|Louisville|38.25|-85.76;1|Birmingham|33.52|-86.80;1|Raleigh|35.78|-78.64;1|Richmond|37.54|-77.44;1|Baltimore|39.29|-76.61;1|Buffalo|42.89|-78.88;1|Sacramento|38.58|-121.49;1|Spokane|47.66|-117.43;1|Rapid City|44.08|-103.23;1|Cheyenne|41.14|-104.82;1|Bismarck|46.81|-100.78;1|Green Bay|44.51|-88.01;1|Madison|43.07|-89.40;1|Springfield, IL|39.78|-89.65;1|Jackson|32.30|-90.18;1|Shreveport|32.53|-93.75;1|Amarillo|35.22|-101.83;1|Lincoln|40.81|-96.70;1|Topeka|39.05|-95.68;1|Tulsa|36.15|-95.99;1|Duluth|46.79|-92.10;1|Charleston|32.78|-79.93;1|Knoxville|35.96|-83.92;1|Lexington|38.04|-84.50;2|Cedar Rapids|41.98|-91.67;2|Davenport|41.52|-90.58;2|Sioux City|42.50|-96.40;2|Iowa City|41.66|-91.53;2|Waterloo|42.49|-92.34;2|Ames|42.03|-93.62;3|Council Bluffs|41.26|-95.86;2|Dubuque|42.50|-90.66;2|Mason City|43.15|-93.20;2|Fort Dodge|42.50|-94.17;2|Ottumwa|41.02|-92.41;2|Burlington|40.81|-91.11;2|Rochester|44.02|-92.47;2|St. Cloud|45.56|-94.16;2|Mankato|44.16|-94.00;2|La Crosse|43.80|-91.24;2|Eau Claire|44.81|-91.50;2|Peoria|40.69|-89.59;2|Rockford|42.27|-89.09;2|Champaign|40.12|-88.24;2|Quincy|39.94|-91.41;2|Columbia, MO|38.95|-92.33;2|Springfield, MO|37.21|-93.29;2|Jefferson City|38.58|-92.17;2|St. Joseph|39.77|-94.85;2|Joplin|37.08|-94.51;2|Grand Island|40.93|-98.34;2|Kearney|40.70|-99.08;2|North Platte|41.12|-100.77;2|Norfolk|42.03|-97.42;2|Salina|38.84|-97.61;2|Manhattan|39.18|-96.57;2|Aberdeen|45.46|-98.49;2|Watertown|44.90|-97.12;2|Fort Wayne|41.08|-85.14;2|South Bend|41.68|-86.25;2|Evansville|37.97|-87.57;2|Toledo|41.65|-83.54;2|Dayton|39.76|-84.19;2|Grand Rapids|42.96|-85.67;2|Lansing|42.73|-84.56;2|Marshalltown|42.05|-92.91;2|Spencer|43.14|-95.14;2|Carroll|42.07|-94.87;2|Creston|41.06|-94.36;2|Decorah|43.30|-91.79;2|Storm Lake|42.64|-95.21;3|Ankeny|41.73|-93.60;3|Newton|41.70|-93.05;3|Pella|41.41|-92.92;3|Indianola|41.36|-93.56;3|Boone|42.06|-93.88;3|Clinton|41.84|-90.19;3|Muscatine|41.42|-91.04;3|Keokuk|40.40|-91.38;3|Mount Pleasant|40.96|-91.55;3|Fairfield|41.01|-91.96;3|Oskaloosa|41.30|-92.64;3|Grinnell|41.74|-92.72;3|Atlantic|41.40|-95.01;3|Red Oak|41.01|-95.23;3|Shenandoah|40.77|-95.37;3|Denison|42.02|-95.36;3|Webster City|42.47|-93.82;3|Charles City|43.07|-92.67;3|Waverly|42.73|-92.47;3|Cedar Falls|42.53|-92.45;3|Oelwein|42.67|-91.91;3|Algona|43.07|-94.23;3|Estherville|43.40|-94.83;3|Cherokee|42.75|-95.55;3|Le Mars|42.79|-96.17;3|Orange City|43.01|-96.06;3|Spirit Lake|43.42|-95.10;3|Jefferson|42.02|-94.38;3|Perry|41.84|-94.11;3|Knoxville|41.32|-93.11;3|Chariton|41.01|-93.31;3|Centerville|40.73|-92.87;3|Osceola|41.03|-93.77;3|Winterset|41.33|-94.01;3|Iowa Falls|42.52|-93.27;3|Hampton|42.74|-93.20;3|Nevada|42.02|-93.45`.split(';').map(r=>{const[t,n,a,o]=r.split('|');return{t:+t,n,lat:+a,lon:+o}});
 let cityLayer=null;
 function drawCities(){
@@ -1055,7 +1062,7 @@ const MDS='https://mapservices.weather.noaa.gov/vector/rest/services/outlooks/sp
 const CAT={2:['TSTM','General thunder','#c1e9c1','#55bb55'],3:['MRGL','Marginal','#66a366','#005500'],4:['SLGT','Slight','#ffe066','#ddaa00'],5:['ENH','Enhanced','#ffa366','#ff6600'],6:['MDT','Moderate','#e06666','#cc0000'],8:['HIGH','High','#ee99ee','#cc00cc']};
 const CATN={2:'1 of 5 is Marginal; this is thunder only',3:'Level 1 of 5',4:'Level 2 of 5',5:'Level 3 of 5',6:'Level 4 of 5',8:'Level 5 of 5'};
 const CAT_LAYER={1:1,2:9,3:17};
-let spcLoaded=false,outlooks={},olDay=store.get('wd.olday',1),spcDay=olDay||1,showMD=store.get('wd.md',true),mds=null,olLayer=null,mdLayer=null;
+let spcLoaded=false,outlooks={},spcDay=store.get('wd.olday',1)||1,showMD=store.get('wd.md',true),mds=null,olLayer=null,mdLayer=null;
 const dayText={};
 const zTime=z=>{const m=/^(\d\d)(\d\d)(\d\d)Z$/.exec(z||'');if(!m)return z;const n=new Date();let d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),+m[1],+m[2],+m[3]));if(d-n>15*864e5)d.setUTCMonth(d.getUTCMonth()-1);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
 const spcTime=v=>{if(v==null)return null;if(typeof v=='number')return new Date(v);const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(v);return m?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(v)};
@@ -1097,16 +1104,57 @@ async function loadSPC(){
   await Promise.all([attachMDText(),loadDayText(spcDay)]);
   renderSPC();drawOutlook();drawMDs();
 }
+// The SPC outlook has its own map in the Severe weather outlook section (radar stays uncluttered)
+var smap=null,spcLayer=null,spcMk=null,spcCity=null,spcBase=null,spcTip=null,spcRaf=0;
+const SPC_LEVEL={2:'Thunderstorms possible, not severe',3:'Level 1 of 5',4:'Level 2 of 5',5:'Level 3 of 5',6:'Level 4 of 5',8:'Level 5 of 5'};
+async function initSpcMap(){
+  if(smap||!window.L||$('spc-body')?.hidden)return;
+  smap=L.map('spcmap',{scrollWheelZoom:false,maxZoom:10,minZoom:3,attributionControl:true}).setView([cur.lat,cur.lon],5);
+  smap.attributionControl.addAttribution('Outlook: NOAA Storm Prediction Center · Boundaries: US Census');
+  smap.createPane('sland').style.zIndex=150;smap.createPane('sline').style.zIndex=380;smap.getPane('sline').style.pointerEvents='none';
+  $('spcmap').style.background=PAL.water;
+  spcLayer=L.layerGroup().addTo(smap);spcCity=L.layerGroup().addTo(smap);
+  smap.on('focus',()=>smap.scrollWheelZoom.enable());smap.on('blur',()=>smap.scrollWheelZoom.disable());
+  smap.on('zoomend moveend',spcCities);
+  smap.on('mousemove',e=>{const ll=e.latlng;if(spcRaf)return;spcRaf=requestAnimationFrame(()=>{spcRaf=0;spcShowTip(ll)})});
+  smap.on('mouseout',()=>{if(spcTip)smap.closeTooltip(spcTip)});smap.on('click',e=>spcShowTip(e.latlng,true));
+  try{const tj=window.topojson,us=await atlasP;const lr=L.canvas({pane:'sland'}),ln=L.canvas({pane:'sline'});
+    spcBase={land:L.geoJSON(tj.feature(us,us.objects.nation),{renderer:lr,interactive:false,style:{stroke:false,fillColor:PAL.land,fillOpacity:1}}).addTo(smap),
+      county:L.geoJSON(tj.mesh(us,us.objects.counties,(a,b)=>a!==b&&String(a.id).slice(0,2)==String(b.id).slice(0,2)),{renderer:ln,interactive:false,style:{color:PAL.county,weight:.6}}).addTo(smap),
+      state:L.geoJSON(tj.mesh(us,us.objects.states,(a,b)=>a!==b),{renderer:ln,interactive:false,style:{color:PAL.state,weight:1.5}}).addTo(smap),
+      nation:L.geoJSON(tj.mesh(us,us.objects.nation),{renderer:ln,interactive:false,style:{color:PAL.state,weight:1.2}}).addTo(smap)};
+  }catch(e){}
+  drawOutlook();spcCities();
+}
+function spcRestyle(){if(!smap)return;$('spcmap').style.background=PAL.water;if(spcBase){spcBase.land.setStyle({fillColor:PAL.land});spcBase.county.setStyle({color:PAL.county});spcBase.state.setStyle({color:PAL.state});spcBase.nation.setStyle({color:PAL.state})}spcCities()}
+function spcCities(){
+  if(!smap)return;spcCity.clearLayers();
+  const z=smap.getZoom(),maxT=z>=8?3:z>=7?2:z>=5?1:0,b=smap.getBounds().pad(.2),taken=new Set([...saved,cur].map(l=>l.lat.toFixed(1)+','+l.lon.toFixed(1)));
+  CITIES.forEach(c=>{if(c.t>maxT||!b.contains([c.lat,c.lon])||taken.has(c.lat.toFixed(1)+','+c.lon.toFixed(1)))return;
+    L.circleMarker([c.lat,c.lon],{radius:c.t==1?3:2.5,stroke:false,fillColor:PAL.lbl,fillOpacity:.8,interactive:false}).bindTooltip(c.n,{permanent:true,direction:'right',offset:[4,0],className:'city'+(c.t==1?' big':'')}).addTo(spcCity)});
+}
+const spcAt=(d,lat,lon)=>{let r=0;(outlooks[d]||[]).forEach(f=>{if(f.dn>r&&inGeom(lon,lat,f.geom))r=f.dn});return r};
+function spcShowTip(ll,click){
+  if(!smap)return;const r=spcAt(spcDay,ll.lat,ll.lng),c=r?CAT[r]:null,county=countyAt(ll.lng,ll.lat);
+  const md=spcDay==1&&mds?mds.filter(m=>inGeom(ll.lng,ll.lat,m.geom)):[];
+  const html=`${county?`<b>${esc(county)}</b><br>`:''}<span class="tsw" style="background:${c?c[2]:'transparent'}"></span>Day ${spcDay}: <b>${c?c[1]+(r>2?' risk':''):'No thunderstorms expected'}</b>${c?`<br><span class="tsub">${SPC_LEVEL[r]}</span>`:''}`+
+    (md.length?`<div class="tal">${md.map(m=>`<span><i style="background:#1e88e5"></i>Mesoscale Discussion ${m.num??''}</span>`).join('')}<span class="tsub">${click?'Opening the discussion below':'Click to read the discussion'}</span></div>`:'');
+  if(!spcTip)spcTip=L.tooltip({direction:'top',offset:[0,-14],className:'tottip',opacity:1});
+  spcTip.setContent(html);smap.openTooltip(spcTip,ll);
+  if(click&&md.length)openMD(md[0].num);
+}
 function drawOutlook(){
-  if(!map)return;
-  if(!olLayer){map.createPane('outlook').style.zIndex=170;olLayer=L.layerGroup().addTo(map)}
-  olLayer.clearLayers();
-  document.querySelectorAll('#olseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d==olDay));
-  const o=outlooks[olDay];
-  $('ollegend').innerHTML=olDay&&o?'<span class="olk">'+[2,3,4,5,6,8].map(k=>`<b style="background:${CAT[k][2]}" title="${CAT[k][1]}">${CAT[k][0]}</b>`).join('')+'</span>':'';
-  if(!olDay||!o)return;
-  o.slice().sort((a,b)=>a.dn-b.dn).forEach(f=>{const c=CAT[f.dn];
-    L.geoJSON(f.geom,{pane:'outlook',interactive:false,style:{color:c[3],weight:1.5,fillColor:c[2],fillOpacity:isDark()?.28:.4}}).addTo(olLayer)});
+  // key and valid times (shown even before the map is opened)
+  const o=outlooks[spcDay],lg=$('spclg');
+  if(lg)lg.innerHTML=[2,3,4,5,6,8].map(k=>`<span><i style="background:${CAT[k][2]};border-color:${CAT[k][3]}"></i>${CAT[k][1]}${k>2?` (${SPC_LEVEL[k].replace('Level ','')})`:''}</span>`).join('')+(spcDay==1?'<span><i style="background:transparent;border:2px dashed #1e88e5"></i>Mesoscale discussion</span>':'');
+  const v=$('spcvalid');if(v){const f=o&&o[0];v.textContent=!o?'':`Day ${spcDay} outlook`+(f&&f.valid&&f.expire?`, valid ${tFmt(f.valid)} to ${tFmt(f.expire)}`:'')+(o.length?'':' · no thunderstorm areas this day')+'. Tap a day above to map it.'}
+  if(!smap)return;spcLayer.clearLayers();
+  if(o)o.slice().sort((a,b)=>a.dn-b.dn).forEach(f=>{const c=CAT[f.dn];
+    L.geoJSON(f.geom,{interactive:false,style:{color:c[3],weight:1.6,fillColor:c[2],fillOpacity:isDark()?.38:.45}}).addTo(spcLayer)});
+  if(spcDay==1&&mds)mds.forEach(m=>L.geoJSON(m.geom,{interactive:false,style:{color:'#1e88e5',weight:2.5,dashArray:'7 5',fillColor:'#1e88e5',fillOpacity:.06}}).addTo(spcLayer));
+  if(spcMk)smap.removeLayer(spcMk);
+  const s2=saved.filter(x=>idOf(x)!=idOf(cur)).map(x=>L.circleMarker([x.lat,x.lon],{radius:5,color:'#fff',weight:2,fillColor:'#5b6873',fillOpacity:1,interactive:false}).bindTooltip(...lbl(x.label||x.name)));
+  spcMk=L.layerGroup([...s2,L.circleMarker([cur.lat,cur.lon],{radius:7,color:'#fff',weight:3,fillColor:'#2f9fd6',fillOpacity:1,interactive:false}).bindTooltip(...lbl((saved.find(x=>idOf(x)==idOf(cur))||{}).label||cur.name))]).addTo(smap);
 }
 function drawMDs(){
   if(!map)return;
@@ -1143,8 +1191,7 @@ function renderSPC(){
       ${m.text?`<details><summary class="small">Full discussion text</summary><pre>${esc(m.text)}</pre></details>`:''}
       <p class="small" style="margin:6px 0 0"><a href="${esc(m.link)}" target="_blank" rel="noopener">MD #${m.num??''} on spc.noaa.gov ↗</a></p></details>`}).join('');
 }
-$('risk').onclick=async e=>{const b=e.target.closest('button[data-d]');if(!b)return;spcDay=+b.dataset.d;olDay=spcDay;store.set('wd.olday',olDay);drawOutlook();renderSPC();await loadDayText(spcDay);renderSPC()};
-$('olseg').onclick=async e=>{const b=e.target.closest('button[data-d]');if(!b)return;olDay=+b.dataset.d;store.set('wd.olday',olDay);drawOutlook();if(olDay){spcDay=olDay;renderSPC();await loadDayText(spcDay);renderSPC()}};
+$('risk').onclick=async e=>{const b=e.target.closest('button[data-d]');if(!b)return;spcDay=+b.dataset.d;store.set('wd.olday',spcDay);drawOutlook();if(spcTip&&smap)smap.closeTooltip(spcTip);renderSPC();await loadDayText(spcDay);renderSPC()};
 $('wwatog').checked=showWWA;
 $('wwatog').onchange=e=>{showWWA=e.target.checked;store.set('wd.wwa',showWWA);if(showWWA){wwaOK=false;loadWWA()}else loadWWA()};
 $('mdtog').checked=showMD;
@@ -1302,7 +1349,7 @@ function setupCollapse(){
     h2.textContent='';h2.appendChild(b);
     const set=c=>{body.hidden=c;b.setAttribute('aria-expanded',String(!c));sec.classList.toggle('collapsed',c)};
     set(id in st?!!st[id]:id=='about');   // the data notes start closed
-    b.onclick=()=>{const c=!body.hidden;set(c);st[id]=c;store.set('wd.collapsed',st);if(!c&&id=='precip'&&wx)renderPrecip();if(!c&&id=='radar'&&map)setTimeout(()=>map.invalidateSize(),0);if(!c&&id=='ero')setTimeout(()=>{if(emap)emap.invalidateSize();else initEroMap()},0)};
+    b.onclick=()=>{const c=!body.hidden;set(c);st[id]=c;store.set('wd.collapsed',st);if(!c&&id=='precip'&&wx)renderPrecip();if(!c&&id=='radar'&&map)setTimeout(()=>map.invalidateSize(),0);if(!c&&id=='ero')setTimeout(()=>{if(emap)emap.invalidateSize();else initEroMap()},0);if(!c&&id=='spc')setTimeout(()=>{if(smap)smap.invalidateSize();else initSpcMap()},0)};
   });
 }
 const csum=(id,t)=>{const e=$(id+'-sum');if(e)e.textContent=t?'· '+t:''};
@@ -1569,7 +1616,7 @@ async function load(){
     const [j,al,nw]=await Promise.all([getJSON(fcURL(cur)),alertsFor(cur),nwsFor(cur)]);
     if(seq!=loadSeq)return;
     wx=build(j,nw);applyTheme();renderAlerts(al);renderNow();renderPrecip();drawHourly();renderDays();
-    sumCache[idOf(cur)]={t:wx.now.t,alerts:al};renderSaved();updateMap(al);renderSPC();drawOutlook();drawMDs();renderERO();initEroMap();if(emap){emap.setView([cur.lat,cur.lon],Math.max(emap.getZoom(),5));drawERO()}
+    sumCache[idOf(cur)]={t:wx.now.t,alerts:al};renderSaved();updateMap(al);renderSPC();initSpcMap();if(smap)smap.setView([cur.lat,cur.lon],Math.max(smap.getZoom(),5));drawOutlook();drawMDs();renderERO();initEroMap();if(emap){emap.setView([cur.lat,cur.lon],Math.max(emap.getZoom(),5));drawERO()}
   }catch(e){
     if(seq!=loadSeq)return;
     $('now').innerHTML=`<div><h2>${esc(cur.name)}</h2><p>Couldn’t load the forecast. Check your connection and try again.</p><button id="retry" style="background:#fff;color:#14202b">Try again</button></div>`;
