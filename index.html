@@ -1184,7 +1184,7 @@ function hookTip(){
 // ---- Precipitation, past 24 hours: NWS River Forecast Center QPE (radar corrected with rain gauges and satellite, ~4 km, hourly) ----
 const RFC='https://mapservices.weather.noaa.gov/raster/rest/services/obs/rfc_qpe/MapServer',RFC_LAYER=28;  // "Last 24 Hours Observed" image sublayer
 const QPEtile=window.L&&L.TileLayer.extend({getTileUrl(c){const b=this._tileCoordsToBounds(c),sw=L.CRS.EPSG3857.project(b.getSouthWest()),ne=L.CRS.EPSG3857.project(b.getNorthEast());
-  return `${RFC}/export?`+new URLSearchParams({bbox:[sw.x,sw.y,ne.x,ne.y].map(v=>v.toFixed(1)).join(','),bboxSR:'3857',imageSR:'3857',size:'256,256',layers:'show:'+RFC_LAYER,format:'png32',transparent:'true',f:'image',_:Math.floor(Date.now()/1800000)})}});
+  return `${RFC}/export?`+new URLSearchParams({bbox:[sw.x,sw.y,ne.x,ne.y].map(v=>v.toFixed(1)).join(','),bboxSR:'102100',imageSR:'102100',size:'256,256',layers:'show:'+RFC_LAYER,format:'png32',transparent:'true',f:'image',_:Math.floor(Date.now()/1800000)})}});
 const qpeCache={};
 async function qpeAt(lat,lon){
   const k=lat.toFixed(2)+','+lon.toFixed(2);if(qpeCache[k]&&Date.now()-qpeCache[k].at<900000)return qpeCache[k].v;
@@ -1200,6 +1200,8 @@ async function qpeLegendHTML(){
   const conv=t=>units=='F'?t.replace(/(\d*\.?\d+)/g,m=>m)+'″':t.replace(/(\d*\.?\d+)/g,m=>String(Math.round(parseFloat(m)*25.4*10)/10))+' mm';
   return qpeLegend.map(x=>`<span><img src="data:${x.contentType||'image/png'};base64,${x.imageData}" alt="" width="16" height="12" style="border-radius:2px">${esc(conv(x.label.replace(/\s*-\s*/,'–').replace(/inches?|in\b/gi,'').trim()))}</span>`).join('');
 }
+let qpeDown=false;
+function qpeWarn(){if(!qpeDown||$('qpe-warn'))return;const t=document.querySelector('#totlegend .tl');if(t)t.insertAdjacentHTML('beforeend','<em class="sa-err" id="qpe-warn" style="flex-basis:100%">NOAA’s past-24-hour rainfall map isn’t responding right now. It will try again on the next refresh.</em>')}
 let tipT=null;
 async function showObsTip(ll){
   const x=ll.lng,y=ll.lat,county=countyAt(x,y);
@@ -1232,11 +1234,11 @@ async function loadTotals(){
   try{
     if(totMode=='obs24'){
       totFeats=[];totMeta={kind:'obs24'};
-      totLayer.clearLayers();if(QPEtile)new QPEtile('',{pane:'totals',opacity:.75,maxNativeZoom:9}).addTo(totLayer);
+      totLayer.clearLayers();let qBad=0,qOk=0;qpeDown=false;if(QPEtile)new QPEtile('',{pane:'totals',opacity:.75,maxNativeZoom:9}).on('tileload',()=>{qOk++;qpeDown=false;const m=$('qpe-warn');if(m)m.remove()}).on('tileerror',()=>{qBad++;if(qBad>=3&&!qOk){qpeDown=true;qpeWarn()}}).addTo(totLayer);
       let key='';try{[key]=await Promise.all([qpeLegendHTML(),mrmsValid()])}catch(e){}
       if(seq!=totSeq)return;
       $('totlegend').innerHTML=`<span class="tl"><b>Past 24 hours (gauge-corrected)</b>${key}<em class="mute">Hover or tap the map for the amount at any spot. NWS River Forecast Center estimate: radar corrected with rain gauges and satellite, updated hourly. <a href="https://water.noaa.gov/" target="_blank" rel="noopener">NWS water.noaa.gov ↗</a></em></span>`;
-      return;
+      qpeWarn();return;
     }
     if(totMode=='rain'){
       const j=await getJSON(`${WPCQ}/${rainPer}/query?`+qs('qpf,valid_time,start_time,end_time'),{cache:'no-store'});if(seq!=totSeq)return;
