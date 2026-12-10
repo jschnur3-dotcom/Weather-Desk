@@ -125,7 +125,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <section class="now" id="now" aria-busy="true"><p>Loading forecast…</p></section>
 
 <style>
-.pq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pq>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .pq>div.obs24{border-style:dashed}
 .pq h3{margin:0 0 8px;font:600 15px/1.2 Barlow,sans-serif;color:var(--mute)}
@@ -138,7 +138,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 </style>
 <section class="card" id="precip"><div class="rhead"><h2>Precipitation</h2><span class="small mute" id="pqsrc"></span></div>
   <div class="pq" id="pq"><p class="mute">Loading…</p></div>
-  <p class="small mute" style="margin:10px 0 0">Liquid includes rain plus melted snow and ice. Snow is the expected accumulation on the ground. Past 24 hours is what the current-conditions weather station measured (radar estimate if the station has no precipitation data).</p></section>
+  <p class="small mute" style="margin:10px 0 0">Liquid includes rain plus melted snow and ice. Snow is the expected accumulation on the ground. Past 24 hours is what the current-conditions weather station measured (the NWS radar-and-gauge estimate if the station has no precipitation data).</p></section>
 
 
 <style>
@@ -303,7 +303,7 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <section class="card" id="hourlycard"><h2>Next 24 hours</h2><div class="fig" id="hourly"><svg id="hsvg" role="img" aria-label="Hourly temperature and chance of precipitation"></svg></div>
 <div class="legend"><span><i style="background:var(--ink)"></i>Temperature</span><span><i style="background:var(--rain);opacity:.5"></i>Chance of precipitation</span></div></section>
 <section class="card" id="dayscard"><h2>7-day forecast</h2><div class="days" id="days"></div></section>
-<p class="small mute">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Past-24-hour precipitation measured at the current-conditions station, with a radar-only map from NOAA MRMS; rainfall forecast map from the Weather Prediction Center; snowfall totals map from the NWS forecast via Esri Living Atlas. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p>
+<p class="small mute">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Past-24-hour precipitation measured at the current-conditions station, with a gauge-corrected map from the NWS River Forecast Centers; rainfall forecast map from the Weather Prediction Center; snowfall totals map from the NWS forecast via Esri Living Atlas. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
@@ -660,14 +660,14 @@ async function fillObs(){
   if(obsFor==id&&obsVal!=null)return show();
   let v=null,lab='';
   try{const r=wx&&wx.stn?await stationPast24(wx.stn):null;if(r){v=r.inch;lab=`measured at ${wx.stn.id}`}}catch(err){}
-  if(v==null){try{v=await qpeAt(cur.lat,cur.lon);lab='radar estimate'}catch(err){}}
+  if(v==null){try{v=await qpeAt(cur.lat,cur.lon);lab='NWS radar + gauge estimate'}catch(err){}}
   if(idOf(cur)+(wx&&wx.stn?wx.stn.id:'')!=id)return;
   obsVal=v;obsFor=id;obsLab=lab;show();if(wx)renderPrecipSum();
 }
 function renderPrecip(){
   const P=wx.precip,el=$('pq');
   if(!P||!P.liq){el.innerHTML='<p class="small mute">Expected amounts aren’t available for this location right now.</p>';$('pqsrc').textContent='';csum('precip','');return}
-  const now=Date.now(),end=Math.max(...P.liq.map(x=>x.e)),win=[['Next 24 hours',now+864e5],['Next 48 hours',now+1728e5]].concat(end-now>2.5*864e5?[[`Next ${Math.round((end-now)/864e5)} days`,end]]:[]);
+  const now=Date.now(),end=Math.max(...P.liq.map(x=>x.e)),win=[['Next 24 hours',now+864e5],['Next 48 hours',now+1728e5]];
   const row=(lab,col,val,f)=>`<dt><i style="background:${col}"></i>${lab}</dt><dd class="${val>0.05?'':'z'}">${val==null?'—':f(val)}</dd>`;
   const obsBox=`<div class="obs24"><h3>Past 24 hours <span style="font-weight:500" id="pq-obs-h"></span></h3><dl><dt><i style="background:var(--rain)"></i>Liquid</dt><dd id="pq-obs" class="z">…</dd></dl></div>`;
   el.innerHTML=obsBox+win.map(([lab,b])=>{const lq=sumWin(P.liq,now,b),sn=sumWin(P.snow,now,b),ic=sumWin(P.ice,now,b);
@@ -1058,23 +1058,22 @@ function hookTip(){
   map.on('mouseout',hideTip);
   map.on('click',e=>{if(totMode!='off')showTip(e.latlng)});
 }
-// ---- Radar-estimated precipitation, past 24 hours: NOAA MRMS radar-only QPE (~1 km, hourly) ----
-const MRMS='https://mapservices.weather.noaa.gov/raster/rest/services/obs/mrms_qpe/ImageServer';
-const MRMS_MOSAIC=JSON.stringify({where:"name='conus_QPE_24H'"}),MRMS_RENDER=JSON.stringify({rasterFunction:'rft_24hr'});
+// ---- Precipitation, past 24 hours: NWS River Forecast Center QPE (radar corrected with rain gauges and satellite, ~4 km, hourly) ----
+const RFC='https://mapservices.weather.noaa.gov/raster/rest/services/obs/rfc_qpe/MapServer',RFC_LAYER=28;  // "Last 24 Hours Observed" image sublayer
 const QPEtile=window.L&&L.TileLayer.extend({getTileUrl(c){const b=this._tileCoordsToBounds(c),sw=L.CRS.EPSG3857.project(b.getSouthWest()),ne=L.CRS.EPSG3857.project(b.getNorthEast());
-  return `${MRMS}/exportImage?`+new URLSearchParams({bbox:[sw.x,sw.y,ne.x,ne.y].map(v=>v.toFixed(1)).join(','),bboxSR:'3857',imageSR:'3857',size:'256,256',format:'png32',transparent:'true',mosaicRule:MRMS_MOSAIC,renderingRule:MRMS_RENDER,f:'image',_:Math.floor(Date.now()/1800000)})}});
+  return `${RFC}/export?`+new URLSearchParams({bbox:[sw.x,sw.y,ne.x,ne.y].map(v=>v.toFixed(1)).join(','),bboxSR:'3857',imageSR:'3857',size:'256,256',layers:'show:'+RFC_LAYER,format:'png32',transparent:'true',f:'image',_:Math.floor(Date.now()/1800000)})}});
 const qpeCache={};
 async function qpeAt(lat,lon){
   const k=lat.toFixed(2)+','+lon.toFixed(2);if(qpeCache[k]&&Date.now()-qpeCache[k].at<900000)return qpeCache[k].v;
-  const j=await getJSON(`${MRMS}/identify?`+new URLSearchParams({geometry:JSON.stringify({x:lon,y:lat,spatialReference:{wkid:4326}}),geometryType:'esriGeometryPoint',mosaicRule:MRMS_MOSAIC,returnGeometry:'false',returnCatalogItems:'false',f:'json'}));
-  let v=parseFloat(j.value);if(isNaN(v)||v<0||v>100)v=isNaN(v)&&!/nodata/i.test(String(j.value))?null:0;
+  const j=await getJSON(`${RFC}/identify?`+new URLSearchParams({geometry:`${lon},${lat}`,geometryType:'esriGeometryPoint',sr:'4326',layers:'all:'+RFC_LAYER,tolerance:'1',mapExtent:`${lon-.5},${lat-.5},${lon+.5},${lat+.5}`,imageDisplay:'400,400,96',returnGeometry:'false',f:'json'}));
+  let v=null;(j.results||[]).forEach(r=>{const a=r.attributes||{};for(const key in a){if(/pixel|value/i.test(key)){const n=parseFloat(a[key]);if(!isNaN(n)){v=n;break}}}});
+  if(v!=null&&(v<0||v>100))v=0;               // no-data cells count as no precipitation
   qpeCache[k]={at:Date.now(),v};return v;
 }
-let mrmsEnd=null;
-async function mrmsValid(){try{const j=await getJSON(`${MRMS}/query?`+new URLSearchParams({where:"name='conus_QPE_24H'",outFields:'idp_validendtime',returnGeometry:'false',f:'json'}));mrmsEnd=j.features?.[0]?.attributes?.idp_validendtime||null}catch(e){}}
+async function mrmsValid(){}
 let qpeLegend=null;
 async function qpeLegendHTML(){
-  if(!qpeLegend){const j=await getJSON(`${MRMS}/legend?`+new URLSearchParams({renderingRule:MRMS_RENDER,f:'json'}));qpeLegend=(j.layers?.[0]?.legend||[]).filter(x=>x.imageData&&x.label&&!/no ?data/i.test(x.label)&&!/^0(\.0+)?$/.test(String(x.label).trim()))}
+  if(!qpeLegend){const j=await getJSON(`${RFC}/legend?f=json`);const L2=(j.layers||[]).find(l=>l.layerId==RFC_LAYER);qpeLegend=(L2?.legend||[]).filter(x=>x.imageData&&x.label&&!/no ?data/i.test(x.label))}
   const conv=t=>units=='F'?t.replace(/(\d*\.?\d+)/g,m=>m)+'″':t.replace(/(\d*\.?\d+)/g,m=>String(Math.round(parseFloat(m)*25.4*10)/10))+' mm';
   return qpeLegend.map(x=>`<span><img src="data:${x.contentType||'image/png'};base64,${x.imageData}" alt="" width="16" height="12" style="border-radius:2px">${esc(conv(x.label.replace(/\s*-\s*/,'–').replace(/inches?|in\b/gi,'').trim()))}</span>`).join('');
 }
@@ -1082,7 +1081,7 @@ let tipT=null;
 async function showObsTip(ll){
   const x=ll.lng,y=ll.lat,county=countyAt(x,y);
   const al=showWWA?[...new Set(wwaFeats.filter(f=>inBox(x,y,f.bb)&&inGeom(x,y,f.g)).map(f=>f.e))].sort((a,b)=>hazRank(a)-hazRank(b)):[];
-  const body=v=>`${county?`<b>${esc(county)}</b><br>`:''}Past 24 h radar estimate: <b>${v}</b><br><span class="tsub">NOAA MRMS, radar only</span>`+(al.length?`<div class="tal">${al.slice(0,3).map(e=>`<span><i style="background:${hazColor(e)}"></i>${esc(e)}</span>`).join('')}<span class="tsub">Click for alert details</span></div>`:'');
+  const body=v=>`${county?`<b>${esc(county)}</b><br>`:''}Past 24 h: <b>${v}</b><br><span class="tsub">NWS estimate, radar + rain gauges</span>`+(al.length?`<div class="tal">${al.slice(0,3).map(e=>`<span><i style="background:${hazColor(e)}"></i>${esc(e)}</span>`).join('')}<span class="tsub">Click for alert details</span></div>`:'');
   if(!tip)tip=L.tooltip({direction:'top',offset:[0,-14],className:'tottip',opacity:1});
   tip.setContent(body('…'));map.openTooltip(tip,ll);
   clearTimeout(tipT);tipT=setTimeout(async()=>{try{const v=await qpeAt(y,x);if(totMode=='obs24'&&tip.getLatLng()&&tip.getLatLng().equals(ll)){tip.setContent(body(v==null?'no data':v<0.005?'none':fmtLiq(v*25.4)));}}catch(e){tip.setContent(body('unavailable'))}},350);
@@ -1113,7 +1112,7 @@ async function loadTotals(){
       totLayer.clearLayers();if(QPEtile)new QPEtile('',{pane:'totals',opacity:.75,maxNativeZoom:9}).addTo(totLayer);
       let key='';try{[key]=await Promise.all([qpeLegendHTML(),mrmsValid()])}catch(e){}
       if(seq!=totSeq)return;
-      $('totlegend').innerHTML=`<span class="tl"><b>Radar estimate, past 24 hours</b>${key}<em class="mute">Hover or tap the map for the amount at any spot. NOAA MRMS radar-only estimate${mrmsEnd?`, 24 hours ending ${tFmt(new Date(mrmsEnd))}`:''}; updated hourly. Radar can over- or under-estimate, especially with snow. <a href="https://mrms.nssl.noaa.gov/qvs/product_viewer/" target="_blank" rel="noopener">MRMS viewer ↗</a></em></span>`;
+      $('totlegend').innerHTML=`<span class="tl"><b>Past 24 hours (gauge-corrected)</b>${key}<em class="mute">Hover or tap the map for the amount at any spot. NWS River Forecast Center estimate: radar corrected with rain gauges and satellite, updated hourly. <a href="https://water.noaa.gov/" target="_blank" rel="noopener">NWS water.noaa.gov ↗</a></em></span>`;
       return;
     }
     if(totMode=='rain'){
