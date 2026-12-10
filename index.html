@@ -142,6 +142,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.5vw,24px);margin-bottom:20px}
+.ctog{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;border-radius:8px}
+.ctog:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctog svg{width:18px;height:18px;flex:none;color:var(--mute);transition:transform .2s}
+.collapsed .ctog svg{transform:rotate(-90deg)}
+.csum{display:none;font:500 15px/1.3 Barlow,sans-serif;color:var(--mute)}
+.collapsed .csum{display:inline}
+.card.collapsed{padding-block:clamp(8px,1.4vw,12px)}
+.card.collapsed>.rhead,.card.collapsed>h2{margin-bottom:0}
+.cbody[hidden]{display:none}
 .fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
@@ -235,7 +244,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .am-do h4{margin:0 0 4px;font:600 15px/1.3 Barlow,sans-serif}.am-do p{margin:0 0 6px}
 .am-area{font-size:14px;color:var(--mute);margin:0 0 14px}
 .am-body a{color:var(--acc)}
-.alert .more{margin-top:8px;background:#ffffff26;border-color:#ffffff59;color:inherit;min-height:40px}
+.alert .more{display:block;margin-top:10px;background:#ffffff26;border-color:#ffffff59;color:inherit;min-height:40px}
 .alert.lt .more{background:#ffffff8c;border-color:#0003}
 @media(max-width:600px){.am{padding:0;place-items:end stretch}.am-card{border-radius:16px 16px 0 0;max-height:92vh}.am-times{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -274,7 +283,7 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .roads b{font-weight:600}.roads span{font-size:13px;color:var(--mute)}
 @media(max-width:700px){.roads{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section class="card"><h2>Road conditions</h2>
+<section class="card" id="roads"><h2>Road conditions</h2>
   <nav class="roads" aria-label="State road conditions">
     <a href="https://511ia.org/" target="_blank" rel="noopener"><b>Iowa</b><span>511ia.org</span></a>
     <a href="https://511mn.org/" target="_blank" rel="noopener"><b>Minnesota</b><span>511mn.org</span></a>
@@ -620,12 +629,14 @@ function dayAmt(d){
 }
 function renderPrecip(){
   const P=wx.precip,el=$('pq');
-  if(!P||!P.liq){el.innerHTML='<p class="small mute">Expected amounts aren’t available for this location right now.</p>';$('pqsrc').textContent='';return}
+  if(!P||!P.liq){el.innerHTML='<p class="small mute">Expected amounts aren’t available for this location right now.</p>';$('pqsrc').textContent='';csum('precip','');return}
   const now=Date.now(),end=Math.max(...P.liq.map(x=>x.e)),win=[['Next 24 hours',now+864e5],['Next 48 hours',now+1728e5]].concat(end-now>2.5*864e5?[[`Next ${Math.round((end-now)/864e5)} days`,end]]:[]);
   const row=(lab,col,val,f)=>`<dt><i style="background:${col}"></i>${lab}</dt><dd class="${val>0.05?'':'z'}">${val==null?'—':f(val)}</dd>`;
   el.innerHTML=win.map(([lab,b])=>{const lq=sumWin(P.liq,now,b),sn=sumWin(P.snow,now,b),ic=sumWin(P.ice,now,b);
     return `<div><h3>${lab}</h3><dl>${row('Liquid','var(--rain)',lq,fmtLiq)}${row('Snow','#eef6ff;box-shadow:inset 0 0 0 1px #7fa6c8',sn,fmtSnow)}${ic>0.05?row('Ice','#9a7bd8',ic,fmtLiq):''}</dl></div>`}).join('');
   $('pqsrc').textContent='From the '+P.src;
+  {const lq=sumWin(P.liq,now,now+864e5),sn=sumWin(P.snow,now,now+864e5),ic=sumWin(P.ice,now,now+864e5);
+   csum('precip','Next 24 h: '+(lq>0.05?fmtLiq(lq):'none')+(sn>=2.54?', '+fmtSnow(sn)+' snow':'')+(ic>=0.254?', '+fmtLiq(ic)+' ice':''))}
 }
 function renderDays(){
   const D=wx.days,all=D.flatMap(d=>[d.hi,d.lo]).filter(v=>v!=null),lo=Math.min(...all),hi=Math.max(...all),pc=v=>(v-lo)/(hi-lo||1)*100;
@@ -945,6 +956,8 @@ function renderSPC(){
   $('risk').innerHTML=[1,2,3].map(d=>{const o=outlooks[d];let r=null;if(o&&us)o.forEach(f=>{if(f.dn>(r||0)&&inGeom(cur.lon,cur.lat,f.geom))r=f.dn});
     const c=r?CAT[r]:null,lab=!o?'Unavailable':!us?'—':c?c[1]:'No risk',sub=!o?'Couldn’t load':c?(r==2?'Storms possible, not severe':CATN[r]):'No thunderstorms expected';
     return `<button data-d="${d}" class="${c?'':'none'}" style="${c?`background:${c[2]}`:''}" aria-pressed="${spcDay==d}"><span class="d">Day ${d} · ${names[d-1]}</span><span class="c">${esc(lab)}</span><span class="x">${esc(sub)}</span></button>`}).join('');
+  {const o=outlooks[1];let r=0;if(o&&us)o.forEach(f=>{if(f.dn>r&&inGeom(cur.lon,cur.lat,f.geom))r=f.dn});const md=(mds||[]).filter(m=>inGeom(cur.lon,cur.lat,m.geom)).length;
+   csum('spc',!us?'':!o?'':'Today: '+(r?CAT[r][1]+(r>2?' risk':''):'No risk')+(md?` · ${md} discussion${md>1?'s':''} here`:''))}
   const t=dayText[spcDay],url=`https://www.spc.noaa.gov/products/outlook/day${spcDay}otlk.html`;
   $('dytext').innerHTML=!t?'<p class="mute">Loading SPC discussion…</p>':t.fail?`<p class="small mute">Couldn’t load the discussion text. <a href="${url}" target="_blank" rel="noopener">Read it on spc.noaa.gov ↗</a></p>`:
     `<p><strong>Day ${spcDay} summary</strong> <span class="small mute">issued ${esc(tFmt(t.time))}</span></p><p>${esc(t.sum||'See the full discussion.')}</p>
@@ -1010,6 +1023,25 @@ $('totseg').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b||b.data
 $('rainper').onchange=e=>{rainPer=e.target.value;store.set('wd.rainper',rainPer);loadTotals()};
 totUI();
 
+// ---- Collapsible sections (remembered per browser) ----
+function setupCollapse(){
+  const st=store.get('wd.collapsed',{});
+  ['precip','spc','roads'].forEach(id=>{
+    const sec=$(id);if(!sec||sec.querySelector('.ctog'))return;
+    const head=sec.querySelector(':scope>.rhead')||sec.querySelector(':scope>h2'),h2=head.tagName=='H2'?head:head.querySelector('h2');
+    const body=document.createElement('div');body.className='cbody';body.id=id+'-body';
+    let n=head.nextSibling;while(n){const nx=n.nextSibling;body.appendChild(n);n=nx}
+    sec.appendChild(body);
+    const b=document.createElement('button');b.className='ctog';b.setAttribute('aria-controls',body.id);
+    b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${esc(h2.textContent)}</span><span class="csum" id="${id}-sum"></span>`;
+    h2.textContent='';h2.appendChild(b);
+    const set=c=>{body.hidden=c;b.setAttribute('aria-expanded',String(!c));sec.classList.toggle('collapsed',c)};
+    set(!!st[id]);
+    b.onclick=()=>{const c=!body.hidden;set(c);st[id]=c;store.set('wd.collapsed',st);if(!c&&id=='precip'&&wx)renderPrecip()};
+  });
+}
+const csum=(id,t)=>{const e=$(id+'-sum');if(e)e.textContent=t?'· '+t:''};
+
 let loadSeq=0;
 async function load(){
   const seq=++loadSeq;store.set('wd.current',cur);
@@ -1065,6 +1097,7 @@ function setUnits(u){units=u;store.set('wd.units',u);$('uF').setAttribute('aria-
 $('uF').onclick=()=>units!='F'&&setUnits('F');$('uC').onclick=()=>units!='C'&&setUnits('C');
 $('uF').setAttribute('aria-pressed',units=='F');$('uC').setAttribute('aria-pressed',units=='C');
 
+setupCollapse();
 load();refreshSaved();loadSPC();
 setInterval(()=>{load();refreshSaved();buildRadar();loadWWA()},300000);
 setInterval(()=>{loadSPC();loadTotals()},600000);
