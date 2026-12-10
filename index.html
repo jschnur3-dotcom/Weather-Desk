@@ -151,6 +151,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .card.collapsed{padding-block:clamp(8px,1.4vw,12px)}
 .card.collapsed>.rhead,.card.collapsed>h2{margin-bottom:0}
 .cbody[hidden]{display:none}
+.collapsed .rctl{display:none!important}
 .fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
@@ -193,7 +194,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .rleg .md{border:2px dashed #1e88e5}
 .hzl{display:flex;flex-wrap:wrap;gap:4px 12px;flex-basis:100%}
 .sel{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit}.sel[hidden]{display:none}
-.tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-basis:100%}.tl b{font-weight:600;color:var(--ink);margin-right:6px}.tl span{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;margin-right:6px}.tl i{width:16px;height:12px;border-radius:2px;display:inline-block;border:1px solid #0003}.tl em{font-style:normal;flex-basis:100%;font-size:13px}.tl a{color:var(--acc)}.hz{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.hz i{width:14px;height:14px;border-radius:3px;border:1px solid #0003;display:inline-block}
+.tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-basis:100%}.tl b{font-weight:600;color:var(--ink);margin-right:6px}.tl span{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;margin-right:6px}.tl i{width:16px;height:12px;border-radius:2px;display:inline-block;border:1px solid #0003}.tl em{font-style:normal;flex-basis:100%;font-size:13px}.tl a{color:var(--acc)}
+.leaflet-tooltip.tottip{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px #0006;white-space:nowrap}
+.leaflet-tooltip.tottip::before{border-top-color:var(--card)}
+.tot-on .leaflet-tooltip:not(.tottip):not(.lbl):not(.city){display:none}
+.tottip .tal{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);display:grid;gap:2px}.tottip .tal span{display:flex;align-items:center;gap:6px}.tottip .tal i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.tottip .tsw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;border:1px solid #0003;vertical-align:-1px}.tottip .tsub{font-size:12px;color:var(--mute)}.hz{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.hz i{width:14px;height:14px;border-radius:3px;border:1px solid #0003;display:inline-block}
 .rleg.pt .dbz{display:none}
 .ptkey{display:none;flex-basis:100%}.rleg.pt .ptkey{display:block}
 .ptkey{gap:6px 18px;align-items:center}.rleg.pt .ptkey{display:flex;flex-wrap:wrap}
@@ -293,9 +299,9 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </nav>
   <p class="small mute" style="margin:10px 0 0">Official state DOT maps for closures, plow reports and winter driving conditions. Opens in a new tab. On the road, dial 511 in any of these states.</p></section>
 
-<section class="card"><h2>Next 24 hours</h2><div class="fig" id="hourly"><svg id="hsvg" role="img" aria-label="Hourly temperature and chance of precipitation"></svg></div>
+<section class="card" id="hourlycard"><h2>Next 24 hours</h2><div class="fig" id="hourly"><svg id="hsvg" role="img" aria-label="Hourly temperature and chance of precipitation"></svg></div>
 <div class="legend"><span><i style="background:var(--ink)"></i>Temperature</span><span><i style="background:var(--rain);opacity:.5"></i>Chance of precipitation</span></div></section>
-<section class="card"><h2>7-day forecast</h2><div class="days" id="days"></div></section>
+<section class="card" id="dayscard"><h2>7-day forecast</h2><div class="days" id="days"></div></section>
 <p class="small mute">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Rainfall totals map from the Weather Prediction Center; snowfall totals map from the NWS forecast via Esri Living Atlas. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -600,6 +606,7 @@ function renderNow(){
 const hsvg=$('hsvg');
 function drawHourly(){
   if(!wx)return;
+  {const hs=wx.hourly,T=hs.map(x=>x.t),pp=Math.max(0,...hs.map(x=>x.pop||0));if(T.length)csum('hourlycard',`High ${deg(Math.max(...T))} · Low ${deg(Math.min(...T))}`+(pp>=20?` · up to ${pp}% chance of precip`:''))}
   const W=hsvg.clientWidth,H=hsvg.clientHeight;if(!W)return;
   const hs=wx.hourly;if(hs.length<2){hsvg.innerHTML='';return}
   const T=hs.map(x=>x.t),P=hs.map(x=>x.pop);
@@ -639,6 +646,8 @@ function renderPrecip(){
    csum('precip','Next 24 h: '+(lq>0.05?fmtLiq(lq):'none')+(sn>=2.54?', '+fmtSnow(sn)+' snow':'')+(ic>=0.254?', '+fmtLiq(ic)+' ice':''))}
 }
 function renderDays(){
+  {const D=wx.days,hi=D.map(d=>d.hi).filter(v=>v!=null),lo=D.map(d=>d.lo).filter(v=>v!=null),nx=D.find(d=>d.day)||D[0];
+   csum('dayscard',(hi.length?`Highs ${deg(Math.min(...hi))}–${deg(Math.max(...hi))}`:'')+(lo.length?` · Lows ${deg(Math.min(...lo))}–${deg(Math.max(...lo))}`:''))}
   const D=wx.days,all=D.flatMap(d=>[d.hi,d.lo]).filter(v=>v!=null),lo=Math.min(...all),hi=Math.max(...all),pc=v=>(v-lo)/(hi-lo||1)*100;
   $('days').innerHTML=D.map(d=>{
     const a=pc(d.lo??d.hi),b=pc(d.hi??d.lo);
@@ -714,7 +723,7 @@ function initMap(){
   alertLayer=L.layerGroup().addTo(map);savedLayer=L.layerGroup().addTo(map);
   map.on('focus',()=>map.scrollWheelZoom.enable());map.on('blur',()=>map.scrollWheelZoom.disable());
   map.on('zoomend moveend',drawCities);map.on('zoomend moveend',siteCheck);map.on('zoomend moveend',wwaCheck);map.on('zoomend moveend',totCheck);
-  drawBase();loadSites();buildRadar();loadWWA();setTimeout(loadTotals,0);
+  drawBase();loadSites();buildRadar();loadWWA();hookTip();setTimeout(loadTotals,0);
   return true;
 }
 async function drawBase(){
@@ -729,6 +738,7 @@ async function drawBase(){
       nation:L.geoJSON(tj.mesh(us,us.objects.nation),{renderer:lineR,interactive:false,style:{color:PAL.state,weight:1.3}}).addTo(map)};
     L.geoJSON(tj.feature(us,us.objects.counties),{renderer:hovR,style:{stroke:false,fillOpacity:0},
       onEachFeature:(f,l)=>l.bindTooltip(`${f.properties.name}, ${stName[String(f.id).slice(0,2)]||''}`,{sticky:true})}).addTo(map);
+    countyFeats=tj.feature(us,us.objects.counties).features.map(f=>({n:`${f.properties.name}, ${stName[String(f.id).slice(0,2)]||''}`,g:f.geometry,bb:gBox(f.geometry)}));
   }catch(e){$('rnote').textContent='County and state outlines didn’t load. Radar still works; refresh the page to try again.'}
 }
 async function radarTimes(base=RADAR){
@@ -800,6 +810,7 @@ async function buildRadar(){
   $('hrwrap').hidden=rmode!='past';$('hires').checked=hires;
   $('rleg').classList.toggle('pt',rmode!='past'&&ptype);
   showFrame(frame);setPlay(playing&&layers.length>1);
+  csum('radar',rmode=='past'?'Past hour':rmode=='f6'?'Next 6 hours (model)':'Next 18 hours (model)');
 }
 function showFrame(i){frame=i;radarLayers.forEach((l,k)=>l.setOpacity(k==i?.8:0));$('rslide').value=i;$('rtime').textContent=labels[i]||''}
 function setPlay(on){
@@ -832,9 +843,9 @@ async function loadWWA(){
 }
 function wwaTip(p){const t=p.expiration||p.ends;const d=t?new Date(typeof t=='number'?t:Date.parse(t)):null;return esc(p.prod_type||p.event||'Alert')+(d&&!isNaN(d)?`<br><span style="opacity:.8">until ${d.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}</span>`:'')}
 function drawWWA(zones,storms){
-  alertLayer.clearLayers();
+  alertLayer.clearLayers();wwaFeats=[];
   const types=new Map();
-  const add=(f,storm)=>{const p=f.properties||{},e=p.prod_type||p.event||'';if(!e||!f.geometry)return;const c=hazColor(e);types.set(e,c);
+  const add=(f,storm)=>{const p=f.properties||{},e=p.prod_type||p.event||'';if(!e||!f.geometry)return;const c=hazColor(e);types.set(e,c);wwaFeats.push({e,g:f.geometry,bb:gBox(f.geometry)});
     // color fill sits UNDER the radar so precipitation always shows on top; the outline + click area sit above it
     if(!storm)L.geoJSON(f.geometry,{pane:'wwafill',interactive:false,style:{stroke:false,fillColor:c,fillOpacity:isDark()?.3:.35}}).addTo(alertLayer);
     L.geoJSON(f.geometry,{style:{color:c,weight:storm?3:1.8,opacity:.95,fillColor:c,fillOpacity:storm?.08:0}})
@@ -981,6 +992,36 @@ $('wwatog').onchange=e=>{showWWA=e.target.checked;store.set('wd.wwa',showWWA);if
 $('mdtog').checked=showMD;
 $('mdtog').onchange=e=>{showMD=e.target.checked;store.set('wd.md',showMD);drawMDs()};
 
+// Hover (or tap) the rain/snow totals map for the projected amount at that spot
+let wwaFeats=[],countyFeats=null,totFeats=[],totMeta=null,tip=null,tipRaf=0,tipLL=null;
+function gBox(g){let a=180,b=90,c=-180,d=-90;const walk=x=>{if(typeof x[0]=='number'){if(x[0]<a)a=x[0];if(x[0]>c)c=x[0];if(x[1]<b)b=x[1];if(x[1]>d)d=x[1]}else x.forEach(walk)};walk(g.coordinates||[]);return[a,b,c,d]}
+const inBox=(x,y,bb)=>x>=bb[0]&&x<=bb[2]&&y>=bb[1]&&y<=bb[3];
+function countyAt(x,y){if(!countyFeats)return'';const f=countyFeats.find(f=>inBox(x,y,f.bb)&&inGeom(x,y,f.g));return f?f.n:''}
+function totAt(ll){
+  const x=ll.lng,y=ll.lat;let best=null;
+  totFeats.forEach(f=>{if((best==null||f.v>best)&&inBox(x,y,f.bb)&&inGeom(x,y,f.g))best=f.v});
+  const M=totMeta;let amt;
+  if(M.kind=='rain'){
+    if(best==null)amt='less than '+inLab(0.01);
+    else{const nx=QPFC.map(q=>q[0]).find(t=>t>best+1e-6);amt=nx?`${inLab(best)}–${inLab(nx)}`:`${inLab(best)}+`}
+  }else amt=best==null?'none forecast':snLab(SNOWC[best][0],SNOWC[best][1]);
+  return{county:countyAt(x,y),amt,c:best==null?null:(M.kind=='rain'?qpfColor(best):SNOWC[best][2])};
+}
+function showTip(ll){
+  if(totMode=='off'||!totMeta)return hideTip();
+  const r=totAt(ll),M=totMeta;
+  const x=ll.lng,y=ll.lat,al=showWWA?[...new Set(wwaFeats.filter(f=>inBox(x,y,f.bb)&&inGeom(x,y,f.g)).map(f=>f.e))].sort((a,b)=>hazRank(a)-hazRank(b)):[];
+  const html=`${r.county?`<b>${esc(r.county)}</b><br>`:''}<span class="tsw" style="background:${r.c||'transparent'}"></span>${M.kind=='rain'?'Rain/liquid':'Snow'}: <b>${r.amt}</b><br><span class="tsub">${esc(M.per)}</span>`+
+    (al.length?`<div class="tal">${al.slice(0,3).map(e=>`<span><i style="background:${hazColor(e)}"></i>${esc(e)}</span>`).join('')}<span class="tsub">Click for alert details</span></div>`:'');
+  if(!tip)tip=L.tooltip({direction:'top',offset:[0,-14],className:'tottip',opacity:1});
+  tip.setContent(html);map.openTooltip(tip,ll);
+}
+function hideTip(){if(tip&&map)map.closeTooltip(tip)}
+function hookTip(){
+  map.on('mousemove',e=>{if(totMode=='off'||!totFeats)return;tipLL=e.latlng;if(tipRaf)return;tipRaf=requestAnimationFrame(()=>{tipRaf=0;showTip(tipLL)})});
+  map.on('mouseout',hideTip);
+  map.on('click',e=>{if(totMode!='off')showTip(e.latlng)});
+}
 // ---- Forecast totals on the map: WPC rainfall (QPF) or NWS snowfall, drawn under the radar ----
 const WPCQ='https://mapservices.weather.noaa.gov/vector/rest/services/precip/wpc_qpf/MapServer';
 const SNOWQ='https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/NDFD_SnowFall_v1/FeatureServer/2';
@@ -996,7 +1037,8 @@ async function loadTotals(){
   totUI();if(!map)return;
   if(!totLayer){map.createPane('totals').style.zIndex=180;totLayer=L.layerGroup().addTo(map)}
   const seq=++totSeq;
-  if(totMode=='off'){totLayer.clearLayers();$('totlegend').innerHTML='';return}
+  map.getPane('hover').style.pointerEvents=totMode=='off'?'':'none';$('map').classList.toggle('tot-on',totMode!='off');
+  if(totMode=='off'){totLayer.clearLayers();totFeats=[];totMeta=null;hideTip();$('totlegend').innerHTML='';return}
   const b=map.getBounds().pad(.2),px=map.getSize().x||800;
   const qs=of=>new URLSearchParams({where:'1=1',geometry:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>v.toFixed(3)).join(','),geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:of,outSR:'4326',returnGeometry:'true',maxAllowableOffset:((b.getEast()-b.getWest())/px).toFixed(4),f:'geojson'});
   $('totlegend').innerHTML='<span class="tl"><em class="mute">Loading forecast totals…</em></span>';
@@ -1005,16 +1047,18 @@ async function loadTotals(){
       const j=await getJSON(`${WPCQ}/${rainPer}/query?`+qs('qpf,valid_time,start_time,end_time'),{cache:'no-store'});if(seq!=totSeq)return;
       const F=(j.features||[]).filter(f=>f.geometry&&+f.properties?.qpf>0).sort((x,y)=>x.properties.qpf-y.properties.qpf);
       totLayer.clearLayers();
+      totFeats=F.map(f=>({v:+f.properties.qpf,g:f.geometry,bb:gBox(f.geometry)}));totMeta={kind:'rain',per:'Weather Prediction Center, '+$('rainper').selectedOptions[0].textContent.toLowerCase()};
       F.forEach(f=>{const c=qpfColor(+f.properties.qpf);L.geoJSON(f.geometry,{pane:'totals',interactive:false,style:{color:c,weight:.8,opacity:.9,fillColor:c,fillOpacity:.5}}).addTo(totLayer)});
       const vals=[...new Set(F.map(f=>+f.properties.qpf))].sort((a,b)=>a-b),p=F[0]?.properties||{},end=anyTime(p.end_time),per=$('rainper').selectedOptions[0].textContent;
-      $('totlegend').innerHTML=`<span class="tl"><b>Rain / liquid, ${per.toLowerCase()}</b>${vals.length?vals.map(v=>`<span><i style="background:${qpfColor(v)}"></i>${inLab(v)}</span>`).join(''):'<span class="mute">No measurable precipitation forecast in view</span>'}<em class="mute">Weather Prediction Center forecast${end?`, through ${tFmt(new Date(end))}`:''}. Liquid includes melted snow. <a href="https://www.wpc.ncep.noaa.gov/qpf/qpf2.shtml" target="_blank" rel="noopener">WPC rainfall maps ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
+      $('totlegend').innerHTML=`<span class="tl"><b>Rain / liquid, ${per.toLowerCase()}</b>${vals.length?vals.map(v=>`<span><i style="background:${qpfColor(v)}"></i>${inLab(v)}</span>`).join(''):'<span class="mute">No measurable precipitation forecast in view</span>'}<em class="mute">Hover or tap the map for the amount at any spot. Weather Prediction Center forecast${end?`, through ${tFmt(new Date(end))}`:''}. Liquid includes melted snow. <a href="https://www.wpc.ncep.noaa.gov/qpf/qpf2.shtml" target="_blank" rel="noopener">WPC rainfall maps ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
     }else{
       const j=await getJSON(`${SNOWQ}/query?`+qs('grid_code,label,fromdate,todate'),{cache:'no-store'});if(seq!=totSeq)return;
       const F=(j.features||[]).filter(f=>f.geometry&&SNOWC[f.properties?.grid_code]).sort((x,y)=>x.properties.grid_code-y.properties.grid_code);
       totLayer.clearLayers();
+      totFeats=F.map(f=>({v:f.properties.grid_code,g:f.geometry,bb:gBox(f.geometry)}));{const e2=anyTime(F[0]?.properties?.todate);totMeta={kind:'snow',per:'NWS forecast'+(e2?', through '+tFmt(new Date(e2)):', next 3 days')}}
       F.forEach(f=>{const g=f.properties.grid_code,c=SNOWC[g][2];L.geoJSON(f.geometry,{pane:'totals',interactive:false,style:{color:c,weight:.8,opacity:.9,fillColor:c,fillOpacity:g==1?.35:.55}}).addTo(totLayer)});
       const codes=[...new Set(F.map(f=>f.properties.grid_code))].sort((a,b)=>a-b),p=F[0]?.properties||{},end=anyTime(p.todate);
-      $('totlegend').innerHTML=`<span class="tl"><b>Snowfall total</b>${codes.length?codes.map(g=>`<span><i style="background:${SNOWC[g][2]}"></i>${snLab(SNOWC[g][0],SNOWC[g][1])}</span>`).join(''):'<span class="mute">No snow forecast in view</span>'}<em class="mute">National Weather Service forecast${end?`, through ${tFmt(new Date(end))}`:', next 3 days'}. <a href="https://www.wpc.ncep.noaa.gov/wwd/winter_wx.shtml" target="_blank" rel="noopener">WPC winter forecasts ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
+      $('totlegend').innerHTML=`<span class="tl"><b>Snowfall total</b>${codes.length?codes.map(g=>`<span><i style="background:${SNOWC[g][2]}"></i>${snLab(SNOWC[g][0],SNOWC[g][1])}</span>`).join(''):'<span class="mute">No snow forecast in view</span>'}<em class="mute">Hover or tap the map for the amount at any spot. National Weather Service forecast${end?`, through ${tFmt(new Date(end))}`:', next 3 days'}. <a href="https://www.wpc.ncep.noaa.gov/wwd/winter_wx.shtml" target="_blank" rel="noopener">WPC winter forecasts ↗</a> · <a href="https://www.pivotalweather.com/model.php" target="_blank" rel="noopener">Pivotal Weather models ↗</a></em></span>`;
     }
   }catch(e){if(seq==totSeq){totLayer.clearLayers();$('totlegend').innerHTML='<span class="tl"><em class="mute">Couldn’t load forecast totals right now. They’ll try again on the next refresh.</em></span>'}}
 }
@@ -1026,7 +1070,7 @@ totUI();
 // ---- Collapsible sections (remembered per browser) ----
 function setupCollapse(){
   const st=store.get('wd.collapsed',{});
-  ['precip','spc','roads'].forEach(id=>{
+  ['precip','radar','spc','roads','hourlycard','dayscard'].forEach(id=>{
     const sec=$(id);if(!sec||sec.querySelector('.ctog'))return;
     const head=sec.querySelector(':scope>.rhead')||sec.querySelector(':scope>h2'),h2=head.tagName=='H2'?head:head.querySelector('h2');
     const body=document.createElement('div');body.className='cbody';body.id=id+'-body';
@@ -1037,7 +1081,7 @@ function setupCollapse(){
     h2.textContent='';h2.appendChild(b);
     const set=c=>{body.hidden=c;b.setAttribute('aria-expanded',String(!c));sec.classList.toggle('collapsed',c)};
     set(!!st[id]);
-    b.onclick=()=>{const c=!body.hidden;set(c);st[id]=c;store.set('wd.collapsed',st);if(!c&&id=='precip'&&wx)renderPrecip()};
+    b.onclick=()=>{const c=!body.hidden;set(c);st[id]=c;store.set('wd.collapsed',st);if(!c&&id=='precip'&&wx)renderPrecip();if(!c&&id=='radar'&&map)setTimeout(()=>map.invalidateSize(),0)};
   });
 }
 const csum=(id,t)=>{const e=$(id+'-sum');if(e)e.textContent=t?'· '+t:''};
