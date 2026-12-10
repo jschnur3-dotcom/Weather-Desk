@@ -1375,7 +1375,9 @@ async function saLoad(quiet){
   catch(e){if(!quiet||!sa.cfg)sa.err=e.message}
   saRender();
 }
-async function saPoll(){if(!sa.key||!sa.cfg)return;try{sa.status=await saFetch('/status');saRender()}catch(e){}}
+async function saPoll(){if(!sa.key||!sa.cfg)return;try{sa.status=await saFetch('/status');
+  // don't redraw the section while someone is editing or typing in it; just refresh the summary line and map markers
+  if(sa.edit||$('sa-main').contains(document.activeElement)){csumSA();saDrawMap()}else saRender()}catch(e){}}
 function saSave(){
   csumSA();saRender();$('sa-save').textContent='Saving…';clearTimeout(sa.saveT);
   sa.saveT=setTimeout(async()=>{try{const r=await saFetch('/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(sa.cfg)});$('sa-save').textContent=`Saved ✓ · active within a minute`}catch(e){$('sa-save').textContent='Couldn’t save: '+e.message}},700);
