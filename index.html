@@ -342,6 +342,7 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <section class="card spc" id="spc"><div class="rhead"><h2>Severe weather outlook</h2><a class="small" href="https://www.spc.noaa.gov/" target="_blank" rel="noopener">Storm Prediction Center ↗</a></div>
   <p class="small mute" id="riskfor" style="margin:-4px 0 10px">Risk level for this location.</p>
   <div class="risk" id="risk"><p class="mute">Loading outlooks…</p></div>
+  <div class="layers" style="margin-bottom:8px"><div class="seg" id="spcprod" role="group" aria-label="Outlook type"></div><span class="small" id="spcat"></span></div>
   <div id="spcmap" role="region" aria-label="Severe weather outlook map"></div>
   <div class="elg" id="spclg"></div>
   <label class="tog" style="margin-top:4px"><input type="checkbox" id="mdtog"> Show mesoscale discussions on the Day 1 map</label>
@@ -1138,8 +1139,37 @@ async function loadDayText(d){
   try{const[x]=await swo('DY'+d,1);if(x)dayText[d]={at:Date.now(),time:x.time,text:x.text,sum:grab(/\.\.\.SUMMARY\.\.\.\s*([\s\S]+?)\n\s*\n/i,x.text)}}
   catch(e){dayText[d]={at:Date.now(),fail:true}}
 }
+// Probability outlooks: chance of a tornado, 1"+ hail or 58 mph+ wind within 25 miles of a point (Days 1-2); any severe weather (Day 3)
+const PROB_LAYER={1:{torn:3,hail:5,wind:7},2:{torn:11,hail:13,wind:15},3:{any:19}};
+const PROB_NAME={cat:'Categorical',torn:'Tornado',hail:'Hail',wind:'Wind',any:'Any severe'};
+const PROB_WHAT={torn:'a tornado',hail:'hail 1 inch or larger',wind:'wind gusts of 58 mph or more',any:'any severe weather (tornado, 1-inch hail or 58 mph wind)'};
+const PROB_COL={torn:{2:['#79ba7a','#1a731d'],5:['#bd998a','#7f3f27'],10:['#ffe481','#fd8a2b'],15:['#ff8080','#ff0000'],30:['#ff80ff','#ff00ff'],45:['#c896f7','#912cee'],60:['#104e8b','#104e8b']},
+  other:{5:['#c5a392','#8b4726'],15:['#ffeb7f','#ff9600'],30:['#ff7f7f','#ff0000'],45:['#ff7fff','#ff00ff'],60:['#c895f6','#912cee']}};
+const probs={};let spcProd=store.get('wd.spcprod','cat');
+const hexOk=v=>/^#[0-9a-f]{6}$/i.test(String(v||'').trim());
+const probCol=(prod,f)=>{const t=(prod=='torn'?PROB_COL.torn:PROB_COL.other)[f.dn]||['#999','#666'];return[hexOk(f.fill)?f.fill.trim():t[0],hexOk(f.stroke)?f.stroke.trim():t[1]]};
+async function getProb(layer){
+  try{const j=await getJSON(`${OLS}/${layer}/query?where=1%3D1&outFields=dn,valid,expire,fill,stroke&returnGeometry=true&f=geojson`);
+    return(j.features||[]).map(f=>{const p=f.properties||{},g=k=>p[k]??p[k.toUpperCase()];return{dn:+g('dn'),geom:f.geometry,valid:spcTime(g('valid')),expire:spcTime(g('expire')),fill:g('fill'),stroke:g('stroke')}}).filter(f=>f.dn>0&&f.geom)}
+  catch(e){return null}
+}
+async function loadProbs(){
+  const jobs=[];for(const d in PROB_LAYER)for(const k in PROB_LAYER[d])jobs.push(getProb(PROB_LAYER[d][k]).then(r=>{(probs[d]=probs[d]||{})[k]=r}));
+  await Promise.all(jobs);
+}
+const prodsFor=d=>d==3?['cat','any']:['cat','torn','hail','wind'];
+const prodNow=()=>prodsFor(spcDay).includes(spcProd)?spcProd:(spcProd!='cat'&&spcDay==3?'any':spcProd=='any'?'torn':'cat');
+const probAt=(d,k,lat,lon)=>{const L2=probs[d]?.[k];if(!L2)return null;let r=0;L2.forEach(f=>{if(f.dn>r&&inGeom(lon,lat,f.geom))r=f.dn});return r};
+function renderSpcProd(){
+  const el=$('spcprod');if(!el)return;const P=prodNow();
+  el.innerHTML=prodsFor(spcDay).map(k=>`<button data-p="${k}" aria-pressed="${k==P}">${PROB_NAME[k]}</button>`).join('');
+  const us=!cur.country||cur.country=='US',nm=(saved.find(x=>idOf(x)==idOf(cur))||{}).label||cur.name,at=$('spcat');
+  if(!at)return;if(!us||!spcLoaded){at.textContent='';return}
+  const parts=prodsFor(spcDay).filter(k=>k!='cat').map(k=>{const v=probAt(spcDay,k,cur.lat,cur.lon);return v==null?null:`<span class="${k==P?'':'mute'}">${PROB_NAME[k]} <b>${v?v+'%':'under '+(k=='torn'?2:5)+'%'}</b></span>`}).filter(Boolean);
+  at.innerHTML=parts.length?`<span class="mute">Day ${spcDay} at ${esc(nm)}:</span> `+parts.join(' · '):'';
+}
 async function loadSPC(){
-  const[o,m]=await Promise.all([Promise.all([1,2,3].map(getOutlook)),getMDs()]);
+  const[o,m]=await Promise.all([Promise.all([1,2,3].map(getOutlook)),getMDs(),loadProbs()]);
   o.forEach((x,i)=>outlooks[i+1]=x);mds=m;spcLoaded=true;
   await Promise.all([attachMDText(),loadDayText(spcDay)]);
   renderSPC();drawOutlook();drawMDs();
@@ -1178,6 +1208,7 @@ function spcShowTip(ll,click){
   if(!smap)return;const r=spcAt(spcDay,ll.lat,ll.lng),c=r?CAT[r]:null,county=countyAt(ll.lng,ll.lat);
   const md=spcDay==1&&showMD&&mds?mds.filter(m=>inGeom(ll.lng,ll.lat,m.geom)):[];
   const html=`${county?`<b>${esc(county)}</b><br>`:''}<span class="tsw" style="background:${c?c[2]:'transparent'}"></span>Day ${spcDay}: <b>${c?c[1]+(r>2?' risk':''):'No thunderstorms expected'}</b>${c?`<br><span class="tsub">${SPC_LEVEL[r]}</span>`:''}`+
+    (()=>{const ks=prodsFor(spcDay).filter(k=>k!='cat'),P=prodNow(),rows=ks.map(k=>{const v=probAt(spcDay,k,ll.lat,ll.lng);if(v==null)return'';const f=v?(probs[spcDay][k]||[]).find(x=>x.dn==v):null,col=f?probCol(k,f)[0]:'transparent';return`<span style="${k==P?'font-weight:600':''}"><i style="background:${col}"></i>${PROB_NAME[k]}: ${v?v+'%':'under '+(k=='torn'?2:5)+'%'}</span>`}).filter(Boolean);return rows.length?`<div class="tal">${rows.join('')}<span class="tsub">Chance within 25 miles</span></div>`:''})()+
     (md.length?`<div class="tal">${md.map(m=>`<span><i style="background:#1e88e5"></i>Mesoscale Discussion ${m.num??''}</span>`).join('')}<span class="tsub">${click?'Opening the discussion below':'Click to read the discussion'}</span></div>`:'');
   if(!spcTip)spcTip=L.tooltip({direction:'top',offset:[0,-14],className:'tottip',opacity:1});
   spcTip.setContent(html);smap.openTooltip(spcTip,ll);
@@ -1185,11 +1216,14 @@ function spcShowTip(ll,click){
 }
 function drawOutlook(){
   // key and valid times (shown even before the map is opened)
-  const o=outlooks[spcDay],lg=$('spclg');
-  if(lg)lg.innerHTML=[2,3,4,5,6,8].map(k=>`<span><i style="background:${CAT[k][2]};border-color:${CAT[k][3]}"></i>${CAT[k][1]}${k>2?` (${SPC_LEVEL[k].replace('Level ','')})`:''}</span>`).join('')+(spcDay==1&&showMD?'<span><i style="background:transparent;border:2px dashed #1e88e5"></i>Mesoscale discussion</span>':'');
-  const v=$('spcvalid');if(v){const f=o&&o[0];v.textContent=!o?'':`Day ${spcDay} outlook`+(f&&f.valid&&f.expire?`, valid ${tFmt(f.valid)} to ${tFmt(f.expire)}`:'')+(o.length?'':' · no thunderstorm areas this day')+'. Tap a day above to map it.'}
+  renderSpcProd();
+  const P=prodNow(),isCat=P=='cat',o=isCat?outlooks[spcDay]:probs[spcDay]?.[P],lg=$('spclg');
+  const mdKey=spcDay==1&&showMD?'<span><i style="background:transparent;border:2px dashed #1e88e5"></i>Mesoscale discussion</span>':'';
+  if(lg)lg.innerHTML=isCat?[2,3,4,5,6,8].map(k=>`<span><i style="background:${CAT[k][2]};border-color:${CAT[k][3]}"></i>${CAT[k][1]}${k>2?` (${SPC_LEVEL[k].replace('Level ','')})`:''}</span>`).join('')+mdKey
+    :Object.entries(P=='torn'?PROB_COL.torn:PROB_COL.other).map(([v,c])=>`<span><i style="background:${c[0]};border-color:${c[1]}"></i>${v}%</span>`).join('')+`<span style="flex-basis:100%">Chance of ${PROB_WHAT[P]} within 25 miles of any point.</span>`+mdKey;
+  const v=$('spcvalid');if(v){const f=o&&o[0];v.textContent=o==null?(isCat?'':`Couldn’t load the ${PROB_NAME[P].toLowerCase()} outlook right now.`):`Day ${spcDay} ${isCat?'outlook':PROB_NAME[P].toLowerCase()+' probability'}`+(f&&f.valid&&f.expire?`, valid ${tFmt(f.valid)} to ${tFmt(f.expire)}`:'')+(o.length?'':isCat?' · no thunderstorm areas this day':` · under ${P=='torn'?2:5}% everywhere`)+'. Tap a day above to map it.'}
   if(!smap)return;spcLayer.clearLayers();
-  if(o)o.slice().sort((a,b)=>a.dn-b.dn).forEach(f=>{const c=CAT[f.dn];
+  if(o)o.slice().sort((a,b)=>a.dn-b.dn).forEach(f=>{const c=isCat?[0,0,CAT[f.dn][2],CAT[f.dn][3]]:[0,0,...probCol(P,f)];
     L.geoJSON(f.geom,{interactive:false,style:{color:c[3],weight:1.6,fillColor:c[2],fillOpacity:isDark()?.38:.45}}).addTo(spcLayer)});
   if(spcDay==1&&showMD&&mds)mds.forEach(m=>L.geoJSON(m.geom,{interactive:false,style:{color:'#1e88e5',weight:2.5,dashArray:'7 5',fillColor:'#1e88e5',fillOpacity:.06}}).addTo(spcLayer));
   if(spcMk)smap.removeLayer(spcMk);
@@ -1224,6 +1258,7 @@ function renderSPC(){
       ${m.text?`<details><summary class="small">Full discussion text</summary><pre>${esc(m.text)}</pre></details>`:''}
       <p class="small" style="margin:6px 0 0"><a href="${esc(m.link)}" target="_blank" rel="noopener">MD #${m.num??''} on spc.noaa.gov ↗</a></p></details>`}).join('');
 }
+$('spcprod').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;spcProd=b.dataset.p;store.set('wd.spcprod',spcProd);drawOutlook();if(spcTip&&smap)smap.closeTooltip(spcTip)};
 $('risk').onclick=async e=>{const b=e.target.closest('button[data-d]');if(!b)return;spcDay=+b.dataset.d;store.set('wd.olday',spcDay);drawOutlook();if(spcTip&&smap)smap.closeTooltip(spcTip);renderSPC();await loadDayText(spcDay);renderSPC()};
 $('wwatog').checked=showWWA;
 $('wwatog').onchange=e=>{showWWA=e.target.checked;store.set('wd.wwa',showWWA);if(showWWA){wwaOK=false;loadWWA()}else loadWWA()};
