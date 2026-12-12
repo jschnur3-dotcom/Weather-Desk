@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Weather Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
 <style>
 /* VOICE: a forecaster's desk; calm and exact, loud only when a warning is active.
    IDEA: the NWS forecast-office display: current obs, hourly trace, 7-day strip, warnings on top.
@@ -420,7 +422,7 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <section class="card" id="dayscard"><h2>7-day forecast</h2><div class="days" id="days"></div></section>
 <section class="card" id="about"><h2>About the data</h2><p class="small mute" style="margin:0">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Excessive rainfall outlooks from the Weather Prediction Center. Store alerts are checked every minute by your private Cloudflare checker against NWS warning polygons, with storm reports from NWS Local Storm Reports. Past-24-hour precipitation measured at the current-conditions station, with a gauge-corrected map from the NWS River Forecast Centers; rainfall forecast map from the Weather Prediction Center; snowfall totals map from the NWS forecast via Esri Living Atlas. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p></section>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 
 <script>
 {
@@ -582,7 +584,7 @@ function showAlert(i,where){
     <div class="am-times"><div><span>Issued</span><strong>${fmtT(a.sent)}</strong></div><div><span>Begins</span><strong>${fmtT(a.onset||a.effective)}</strong></div><div><span>Ends</span><strong>${fmtT(a.ends||a.expires)}</strong></div></div>
     ${a.areaDesc?`<p class="am-area"><strong>Areas:</strong> ${esc(a.areaDesc.replace(/;\s*/g,', '))}</p>`:''}
     ${alertBody(a)||'<p class="mute">The full text for this alert isn’t available right now.</p>'}
-    <p class="small" style="margin:8px 0 0"><a href="https://forecast.weather.gov/MapClick.php?lat=${(+pt.lat).toFixed(4)}&lon=${(+pt.lon).toFixed(4)}" target="_blank" rel="noopener">NWS forecast and hazards for this spot ↗</a>${a.url?` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Product page ↗</a>`:''}</p>`;
+    <p class="small" style="margin:8px 0 0"><a href="https://forecast.weather.gov/MapClick.php?lat=${(+pt.lat).toFixed(4)}&lon=${(+pt.lon).toFixed(4)}" target="_blank" rel="noopener">NWS forecast and hazards for this spot ↗</a>${/^https:\/\/[\w.-]*weather\.gov\//i.test(a.url||'')?` · <a href="${esc(a.url)}" target="_blank" rel="noopener">Product page ↗</a>`:''}</p>`;
   $('am-body').scrollTop=0;
 }
 function closeAlerts(){$('amodal').hidden=true;if(amFocus&&amFocus.focus)amFocus.focus()}
@@ -955,7 +957,7 @@ async function drawBase(){
       state:L.geoJSON(tj.mesh(us,us.objects.states,(a,b)=>a!==b),{renderer:lineR,interactive:false,style:{color:PAL.state,weight:1.6}}).addTo(map),
       nation:L.geoJSON(tj.mesh(us,us.objects.nation),{renderer:lineR,interactive:false,style:{color:PAL.state,weight:1.3}}).addTo(map)};
     L.geoJSON(tj.feature(us,us.objects.counties),{renderer:hovR,style:{stroke:false,fillOpacity:0},
-      onEachFeature:(f,l)=>l.bindTooltip(`${f.properties.name}, ${stName[String(f.id).slice(0,2)]||''}`,{sticky:true})}).addTo(map);
+      onEachFeature:(f,l)=>l.bindTooltip(esc(`${f.properties.name}, ${stName[String(f.id).slice(0,2)]||''}`),{sticky:true})}).addTo(map);
     countyFeats=tj.feature(us,us.objects.counties).features.map(f=>({n:`${f.properties.name}, ${stName[String(f.id).slice(0,2)]||''}`,g:f.geometry,bb:gBox(f.geometry)}));
   }catch(e){$('rnote').textContent='County and state outlines didn’t load. Radar still works; refresh the page to try again.'}
 }
@@ -1343,7 +1345,7 @@ let qpeLegend=null;
 async function qpeLegendHTML(){
   if(!qpeLegend){const j=await getJSON(`${RFC}/legend?f=json`);const L2=(j.layers||[]).find(l=>l.layerId==RFC_LAYER);qpeLegend=(L2?.legend||[]).filter(x=>x.imageData&&x.label&&!/no ?data/i.test(x.label))}
   const conv=t=>units=='F'?t.replace(/(\d*\.?\d+)/g,m=>m)+'″':t.replace(/(\d*\.?\d+)/g,m=>String(Math.round(parseFloat(m)*25.4*10)/10))+' mm';
-  return qpeLegend.map(x=>`<span><img src="data:${x.contentType||'image/png'};base64,${x.imageData}" alt="" width="16" height="12" style="border-radius:2px">${esc(conv(x.label.replace(/\s*-\s*/,'–').replace(/inches?|in\b/gi,'').trim()))}</span>`).join('');
+  return qpeLegend.filter(x=>/^[A-Za-z0-9+/=]+$/.test(x.imageData||'')).map(x=>`<span><img src="data:${/^image\/(png|jpeg)$/.test(x.contentType||'')?x.contentType:'image/png'};base64,${x.imageData}" alt="" width="16" height="12" style="border-radius:2px">${esc(conv(x.label.replace(/\s*-\s*/,'–').replace(/inches?|in\b/gi,'').trim()))}</span>`).join('');
 }
 let qpeDown=false;
 function qpeWarn(){if(!qpeDown||$('qpe-warn'))return;const t=document.querySelector('#totlegend .tl');if(t)t.insertAdjacentHTML('beforeend','<em class="sa-err" id="qpe-warn" style="flex-basis:100%">NOAA’s past-24-hour rainfall map isn’t responding right now. It will try again on the next refresh.</em>')}
@@ -1531,8 +1533,9 @@ const SA_HZ=[['tornado','Tornado warnings','#FF0000',[[1,'All levels'],[2,'Obser
   ['wind','High wind','#DAA520','adv']];
 let sa={url:store.get('wd.sa.url',SA_URL0),key:store.get('wd.sa.key',''),cfg:null,status:null,err:'',edit:false,closed:store.get('wd.sa.closed',{}),saveT:null,saving:0,sum:null,sumErr:'',delAsk:'',map:store.get('wd.sa.map',true),layer:null,poll:null};
 async function saFetch(path,opt={}){
-  const u=`${sa.url.replace(/\/+$/,'')}${path}${path.includes('?')?'&':'?'}key=${encodeURIComponent(sa.key)}`;
-  const r=await fetchT(u,{cache:'no-store',...opt},20000);const j=await r.json().catch(()=>({}));
+  if(!/^https:\/\//i.test(sa.url))throw new Error('The checker address must start with https://');
+  const u=`${sa.url.replace(/\/+$/,'')}${path}`;
+  const r=await fetchT(u,{cache:'no-store',...opt,headers:{...(opt.headers||{}),'X-Admin-Key':sa.key}},20000);const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(r.status==401?'That key was not accepted.':j.error||('The checker answered HTTP '+r.status));return j;
 }
 const saStores=()=>{const out=[];(sa.cfg?.regions||[]).forEach((r,ri)=>(r.districts||[]).forEach((d,di)=>(d.stores||[]).forEach((s,si)=>out.push({s,r,d,ri,di,si,on:sa.cfg.enabled!==false&&r.enabled!==false&&d.enabled!==false&&s.enabled!==false}))));return out};
