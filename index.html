@@ -414,6 +414,8 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .roads a:hover{border-color:var(--acc)}.roads a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .roads b{font-weight:600}.roads span{font-size:13px;color:var(--mute)}
 @media(max-width:700px){.roads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.roads.res{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.roads.res{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="card" id="roads"><h2>Road conditions</h2>
   <nav class="roads" aria-label="State road conditions">
@@ -428,6 +430,13 @@ details summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <section class="card" id="hourlycard"><h2>Next 24 hours</h2><div class="fig" id="hourly"><svg id="hsvg" role="img" aria-label="Hourly temperature and chance of precipitation"></svg></div>
 <div class="legend"><span><i style="background:var(--ink)"></i>Temperature</span><span><i style="background:var(--rain);opacity:.5"></i>Chance of precipitation</span></div></section>
 <section class="card" id="dayscard"><h2>7-day forecast</h2><div class="days" id="days"></div></section>
+<section class="card" id="resources"><h2>Additional resources</h2>
+  <nav class="roads res" aria-label="Additional weather resources">
+    <a href="https://www.youtube.com/watch?v=EUA79p2LObM" target="_blank" rel="noopener noreferrer"><b>🔴 YallBot live stream</b><span>Live weather coverage · YouTube</span></a>
+    <a href="https://www.youtube.com/@MaxVelocityWX" target="_blank" rel="noopener noreferrer"><b>Max Velocity</b><span>Weather channel · YouTube</span></a>
+    <a href="https://www.youtube.com/@RyanHallYall" target="_blank" rel="noopener noreferrer"><b>Ryan Hall, Y’all</b><span>Weather channel · YouTube</span></a>
+  </nav>
+  <p class="small mute" style="margin:10px 0 0">Opens in a new tab. For official warnings, always go by the National Weather Service.</p></section>
 <section class="card" id="about"><h2>About the data</h2><p class="small mute" style="margin:0">US forecasts and expected rain, snow and ice amounts from the National Weather Service; current conditions from the nearest airport station via the NWS or the Iowa Environmental Mesonet, whichever reported most recently; tap a day for the forecaster’s full text. Elsewhere, and for sunrise, sunset and UV, Open-Meteo. Alerts from the NWS (US only), in the NWS hazard map’s official colors. Radar from NOAA’s Multi-Radar/Multi-Sensor system, with single-site NEXRAD super-resolution scans when zoomed in; future radar from the HRRR model via the Iowa Environmental Mesonet. County and state outlines from the US Census. Outlooks and mesoscale discussions from the NOAA Storm Prediction Center. Excessive rainfall outlooks from the Weather Prediction Center. Store alerts are checked every minute by your private Cloudflare checker against NWS warning polygons, with storm reports from NWS Local Storm Reports. Past-24-hour precipitation measured at the current-conditions station, with a gauge-corrected map from the NWS River Forecast Centers; rainfall forecast map from the Weather Prediction Center; snowfall totals map from the NWS forecast via Esri Living Atlas. Current conditions and radar refresh every 5 minutes, outlooks every 10, while open.</p></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
@@ -1447,7 +1456,7 @@ totUI();
 // ---- Collapsible sections (remembered per browser) ----
 function setupCollapse(){
   const st=store.get('wd.collapsed',{});
-  ['sa','precip','radar','spc','ero','roads','hourlycard','dayscard','about'].forEach(id=>{
+  ['sa','precip','radar','spc','ero','roads','hourlycard','dayscard','resources','about'].forEach(id=>{
     const sec=$(id);if(!sec||sec.querySelector('.ctog'))return;
     const head=sec.querySelector(':scope>.rhead')||sec.querySelector(':scope>h2'),h2=head.tagName=='H2'?head:head.querySelector('h2');
     const body=document.createElement('div');body.className='cbody';body.id=id+'-body';
@@ -1788,7 +1797,7 @@ function setUnits(u){units=u;store.set('wd.units',u);$('uF').setAttribute('aria-
 $('uF').onclick=()=>units!='F'&&setUnits('F');$('uC').onclick=()=>units!='C'&&setUnits('C');
 $('uF').setAttribute('aria-pressed',units=='F');$('uC').setAttribute('aria-pressed',units=='C');
 
-setupCollapse();csum('about','Sources and refresh times');
+setupCollapse();csum('about','Sources and refresh times');csum('resources','YallBot live stream, Max Velocity, Ryan Hall');
 saLoad();if(sa.key){saStartPoll();saLoadSum()}
 load();refreshSaved();loadSPC();loadERO();
 setInterval(()=>{load();refreshSaved();buildRadar();loadWWA()},300000);
