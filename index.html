@@ -57,7 +57,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .top h1{font-size:34px}
 .tctl{display:flex;flex-wrap:wrap;gap:8px}
 .look button{min-width:0;padding:0 12px}
-@media(max-width:600px){.tctl{width:100%}.look{flex:1}.look button{flex:1;padding:0 6px}}
+@media(max-width:600px){.tctl{width:100%}.look{flex:1 1 100%}.look button{flex:1;padding:0 4px;min-width:0;font-size:15px}}
+.autosev{font-size:15px;color:var(--mute);min-height:44px;margin-left:6px}
+@media(max-width:600px){.look .ico{display:none}.autosev{margin-left:auto}}
+.sevnote{margin:-6px 0 14px;padding:10px 14px;border-radius:10px;background:#ffb0201f;border:1px solid #ffb02066;color:var(--ink);font-size:15px}
+.sevnote b{color:#ffb020}
+.sevnote[hidden]{display:none}
+:root[data-season=severe]{--bg:#090e0c;--card:#111914;--ink:#e8efe9;--mute:#94a59b;--line:#22302a;--acc:#ffb020;--rain:#7fd0ff;--panel:#0f1712}
+:root[data-season=severe] body{background:radial-gradient(1400px 520px at 75% -8%,#203222 0%,transparent 62%),var(--bg)}
+:root[data-season=severe] .top{position:relative;padding-bottom:16px}
+:root[data-season=severe] .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;border-radius:3px;background:repeating-linear-gradient(135deg,#ffb020 0 14px,#141a16 14px 28px)}
+:root[data-season=severe] .top h1{text-shadow:0 0 18px #ffb02033}
+:root[data-season=severe] .now{overflow:hidden;box-shadow:inset 0 0 0 1px #ffb0203d,0 10px 40px #0008;
+  background:radial-gradient(60% 85% at 88% -5%,#7d9a3f 0%,#4d6a2a 22%,transparent 58%),radial-gradient(55% 80% at 5% 105%,#0f3434 0%,transparent 62%),linear-gradient(168deg,#263620,#0c140f 72%)!important}
+:root[data-season=severe] .now>*{position:relative;z-index:2}
+:root[data-season=severe] .now::before{content:"";position:absolute;left:39%;top:-8%;width:150px;height:250px;z-index:1;pointer-events:none;opacity:.55;filter:drop-shadow(0 0 16px #fff6) drop-shadow(0 0 40px #b9e4ff);
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100'%3E%3Cpath d='M34 0 14 44h14L16 100l32-58H33L44 0z' fill='%23f4fbff'/%3E%3C/svg%3E");animation:flash 7s infinite}
+:root[data-season=severe] .now::after{content:"";position:absolute;inset:-60px 0 0;pointer-events:none;z-index:1;opacity:.5;
+  background:repeating-linear-gradient(104deg,transparent 0 11px,#cfe8ff1f 11px 12px,transparent 12px 23px),repeating-linear-gradient(98deg,transparent 0 17px,#cfe8ff14 17px 18px);animation:rain .6s linear infinite}
+@keyframes rain{to{transform:translateY(60px)}}
+@keyframes flash{0%,88%,100%{opacity:.18}89%{opacity:.9}90%{opacity:.25}91%{opacity:1}93%{opacity:.2}}
+:root[data-season=severe] .now .obs div{background:#0c1410d9}
+:root[data-season=severe] .card{box-shadow:inset 0 0 0 1px #ffb02010}
+:root[data-season=severe] .ctog svg{color:var(--acc)}
+:root[data-season=severe] .seg button[aria-pressed=true],:root[data-season=severe] .units button[aria-pressed=true]{background:var(--acc);color:#141a16}
+:root[data-season=severe] .chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+:root[data-season=severe] .rstamp{border-color:#ffb02080}
+
 .units{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .units button{border:0;border-radius:0;min-width:52px;background:var(--card)}
 .units button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -80,10 +106,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <header class="top">
   <h1>Weather Desk</h1>
   <div class="tctl">
-    <div class="seg look" id="look" role="group" aria-label="Color theme"><button data-l="auto" title="Day colors from sunrise to sunset, night colors after">Auto</button><button data-l="day">Day</button><button data-l="night">Night</button><button data-l="winter" title="Northern lights: deep indigo with aurora colors and falling snow">❄ Winter</button></div>
+    <div class="seg look" id="look" role="group" aria-label="Color theme"><button data-l="auto" title="Day colors from sunrise to sunset, night colors after">Auto</button><button data-l="day">Day</button><button data-l="night">Night</button><button data-l="winter" title="Northern lights: deep indigo with aurora colors and falling snow"><span class="ico">❄ </span>Winter</button><button data-l="severe" title="Storm sky, rain and lightning, caution-tape accents"><span class="ico">⚡ </span>Severe</button></div>
     <div class="units" role="group" aria-label="Units"><button id="uF" aria-pressed="true">°F</button><button id="uC" aria-pressed="false">°C</button></div>
+    <label class="tog autosev" title="Switch to the Severe theme while a tornado, severe thunderstorm, flash flood or extreme wind warning covers your location, a saved location or one of your stores"><input type="checkbox" id="autosev"> Auto severe</label>
   </div>
 </header>
+<p class="sevnote" id="sevnote" hidden></p>
 <form class="search" id="sform" autocomplete="off">
   <input id="q" type="search" placeholder="Search a city or town, e.g. Ames, Iowa" aria-label="Search location">
   <div class="results" id="results" hidden></div>
@@ -576,7 +604,7 @@ async function alertsAtPoint(lat,lon,prod,fallback){
   amList=[{event:prod,url:fallback.url,ends:fallback.ends,senderName:fallback.wfo?'NWS '+fallback.wfo:''}];showAlert(0,where);
 }
 function renderAlerts(list){
-  const el=$('alerts');
+  const el=$('alerts');bannerAlerts=[];
   if(list===null){el.innerHTML='<div class="note">Severe-weather alerts come from the US National Weather Service, so they aren’t available for this location.</div>';return}
   if(list.error){el.innerHTML='<div class="note">Couldn’t reach the National Weather Service for alerts. They’ll be checked again on the next refresh.</div>';return}
   if(!list.length){el.innerHTML='<div class="note">No active watches, warnings or advisories for this location.</div>';return}
@@ -864,6 +892,9 @@ function toggleSave(){const id=idOf(cur);
   store.set('wd.saved',saved);if(wx){sumCache[id]={t:wx.now.t,alerts:sumCache[id]?.alerts}}renderSaved();renderNow()}
 
 async function refreshSaved(){
+  try{return await refreshSaved0()}finally{applyTheme()}
+}
+async function refreshSaved0(){
   await Promise.all(saved.map(async s=>{const id=idOf(s);
     try{const [t,al]=await Promise.all([nowTempFor(s),alertsFor(s)]);
       sumCache[id]={t,alerts:al};
@@ -1510,15 +1541,15 @@ const saNode=p=>{const[a,b,c]=String(p).split('.').map(Number),r=sa.cfg.regions[
 function saActive(){const m={};(sa.status?.active||[]).forEach(a=>{(m[a.store]=m[a.store]||[]).push(a)});for(const k in m)m[k].sort((x,y)=>hazRank(x.name)-hazRank(y.name));return m}
 async function saLoad(quiet){
   if(!sa.key){sa.cfg=null;saRender();return}
-  try{const[c,s]=await Promise.all([saFetch('/config'),saFetch('/status')]);sa.cfg=saMerge(SA_DEF,c);sa.status=s;sa.err=''}
+  try{const[c,s]=await Promise.all([saFetch('/config'),saFetch('/status')]);sa.cfg=saMerge(SA_DEF,c);sa.status=s;sa.err='';applyTheme()}
   catch(e){if(!quiet||!sa.cfg)sa.err=e.message}
   saRender();
 }
-async function saPoll(){if(!sa.key||!sa.cfg)return;try{sa.status=await saFetch('/status');
+async function saPoll(){if(!sa.key||!sa.cfg)return;try{sa.status=await saFetch('/status');applyTheme();
   // don't redraw the section while someone is editing or typing in it; just refresh the summary line and map markers
   if(sa.edit||$('sa-main').contains(document.activeElement)){csumSA();saDrawMap()}else saRender()}catch(e){}}
 function saSave(){
-  csumSA();saRender();$('sa-save').textContent='Saving…';clearTimeout(sa.saveT);
+  csumSA();saRender();applyTheme();$('sa-save').textContent='Saving…';clearTimeout(sa.saveT);
   sa.saveT=setTimeout(async()=>{try{const r=await saFetch('/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(sa.cfg)});$('sa-save').textContent=`Saved ✓ · active within a minute`}catch(e){$('sa-save').textContent='Couldn’t save: '+e.message}},700);
 }
 function csumSA(){
@@ -1652,7 +1683,7 @@ $('sa-main').addEventListener('click',async e=>{
   else if(a=='csv')$('sa-csv').click();
   else if(a=='test'){b.disabled=true;b.textContent='Sending…';try{await saFetch('/test');b.textContent='Sent ✓ check your phone'}catch(err){b.textContent='Failed: '+err.message}}
   else if(a=='sendsum'){b.disabled=true;b.textContent='Sending…';try{await saFetch('/summary?send=1');b.textContent='Sent ✓'}catch(err){b.textContent='Failed: '+err.message}}
-  else if(a=='disc'){store.set('wd.sa.key','');sa.key='';sa.cfg=null;sa.sum=null;clearInterval(sa.poll);saRender()}
+  else if(a=='disc'){store.set('wd.sa.key','');sa.key='';sa.cfg=null;sa.sum=null;sa.status=null;clearInterval(sa.poll);saRender();applyTheme()}
 });
 $('sa-main').addEventListener('change',async e=>{
   const t=e.target,a=t.dataset.act,p=t.dataset.p;
@@ -1683,7 +1714,7 @@ async function load(){
   try{
     const [j,al,nw]=await Promise.all([getJSON(fcURL(cur)),alertsFor(cur),nwsFor(cur)]);
     if(seq!=loadSeq)return;
-    wx=build(j,nw);applyTheme();renderAlerts(al);renderNow();renderPrecip();drawHourly();renderDays();
+    wx=build(j,nw);renderAlerts(al);applyTheme();renderNow();renderPrecip();drawHourly();renderDays();
     sumCache[idOf(cur)]={t:wx.now.t,alerts:al};renderSaved();updateMap(al);renderSPC();initSpcMap();if(smap)smap.setView([cur.lat,cur.lon],Math.max(smap.getZoom(),5));drawOutlook();drawMDs();renderERO();initEroMap();if(emap){emap.setView([cur.lat,cur.lon],Math.max(emap.getZoom(),5));drawERO()}
   }catch(e){
     if(seq!=loadSeq)return;
@@ -1716,14 +1747,29 @@ q.onkeydown=e=>{if(e.key=='Escape')res.hidden=true};
 
 // ---- Theme: auto (sun), day, night, winter (always dark: northern lights) ----
 let look=store.get('wd.look','auto');
+// Auto severe: use the Severe theme while a dangerous warning covers your location, a saved location or a connected store
+let autoSev=store.get('wd.autosev',true);
+const SEV_EVENT=e=>/Tornado|Severe Thunderstorm Warning|Flash Flood (Warning|Emergency)|Extreme Wind Warning/.test(e||'')&&!/Watch/.test(e||'');
+function sevReason(){
+  const hits=[];
+  (bannerAlerts||[]).filter(a=>SEV_EVENT(a.event)).forEach(a=>hits.push({e:a.event,w:(saved.find(x=>idOf(x)==idOf(cur))||{}).label||cur.name}));
+  saved.forEach(x=>{if(idOf(x)==idOf(cur))return;const m=sumCache[idOf(x)];if(Array.isArray(m?.alerts))m.alerts.filter(a=>SEV_EVENT(a.event)).forEach(a=>hits.push({e:a.event,w:x.label||x.name}))});
+  if(typeof sa!='undefined'&&sa.key&&sa.status&&sa.cfg&&sa.cfg.enabled!==false)(sa.status.active||[]).filter(a=>['tornado','svr','ffw'].includes(a.g)).forEach(a=>hits.push({e:a.name,w:a.label||'Store '+a.store}));
+  hits.sort((x,y)=>hazRank(x.e)-hazRank(y.e));return hits;
+}
 function applyTheme(){
   const r=document.documentElement,sysDark=matchMedia('(prefers-color-scheme: dark)').matches;
   const sunUp=wx?wx.now.day!==0&&wx.now.day!==false:!sysDark;
-  r.dataset.theme=look=='day'?'light':(look=='night'||look=='winter')?'dark':(sunUp?'light':'dark');
-  r.dataset.season=look=='winter'?'winter':'';
+  const hits=autoSev&&look!='severe'?sevReason():[],sev=look=='severe'||hits.length>0;
+  r.dataset.theme=sev?'dark':look=='day'?'light':(look=='night'||look=='winter')?'dark':(sunUp?'light':'dark');
+  r.dataset.season=sev?'severe':look=='winter'?'winter':'';
+  const n=$('sevnote');if(n){n.hidden=!hits.length;if(hits.length){const h=hits[0],more=new Set(hits.map(x=>x.w)).size-1;
+    n.innerHTML=`<b>⚡ Auto severe is on:</b> ${esc(h.e)} for ${esc(h.w)}${more>0?` and ${more} other location${more>1?'s':''}`:''}. Your ${look=='auto'?'Auto':look=='day'?'Day':look=='night'?'Night':'Winter'} theme returns when the warning ends.`}}
+  const as=$('autosev');if(as)as.checked=autoSev;
   document.querySelectorAll('#look button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==look));
   setPal();
 }
+$('autosev').onchange=e=>{autoSev=e.target.checked;store.set('wd.autosev',autoSev);applyTheme()};
 $('look').onclick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;look=b.dataset.l;store.set('wd.look',look);applyTheme()};
 applyTheme();
 
