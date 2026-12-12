@@ -57,6 +57,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <style>
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .top h1{font-size:34px}
+.brand{display:flex;align-items:center;gap:10px}
+.mascot{width:60px;height:62px;flex:none;overflow:visible;--m1:#ffffff;--m2:#cfe3f3;--mline:#8fb3cf;--mink:#1d2b38;--mpole:#3a4a58;--mcup:var(--acc)}
+:root[data-theme=dark] .mascot{--m1:#f1f6fb;--m2:#a9c3d8;--mline:#ffffff40;--mpole:#c9d6e2}
+:root[data-season=winter] .mascot{--m1:#ffffff;--m2:#bfe9ff;--mcup:#4fe0b5}
+:root[data-season=severe] .mascot{--m1:#b9c4bd;--m2:#5d6b63;--mline:#ffb02066;--mcup:#ffb020}
+.mascot .spin3{transform-origin:32px 10px;animation:mspin 2.4s linear infinite}
+:root[data-season=severe] .mascot .spin3{animation-duration:.7s}
+.mascot .blink{transform-origin:32px 39px;animation:mblink 6s infinite}
+.mascot .bolt{display:none}:root[data-season=severe] .mascot .bolt{display:inline}
+.mascot .flake{display:none}:root[data-season=winter] .mascot .flake{display:inline}
+@keyframes mspin{to{transform:rotate(360deg)}}
+@keyframes mblink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@media(max-width:600px){.mascot{width:50px;height:52px}}
 .tctl{display:flex;flex-wrap:wrap;gap:8px}
 .look button{min-width:0;padding:0 12px}
 @media(max-width:600px){.tctl{width:100%}.look{flex:1 1 100%}.look button{flex:1;padding:0 4px;min-width:0;font-size:15px}}
@@ -113,7 +126,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .chip input{height:36px;width:150px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg)}
 </style>
 <header class="top">
-  <h1>Weather Desk</h1>
+  <div class="brand"><svg class="mascot" viewBox="0 -2 64 66" role="img" aria-label="Nimbus, the Weather Desk mascot"><title>Nimbus, the Weather Desk mascot</title>
+    <defs><linearGradient id="mgc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--m1)"/><stop offset="1" style="stop-color:var(--m2)"/></linearGradient></defs>
+    <line x1="32" y1="10" x2="32" y2="24" stroke="var(--mpole)" stroke-width="2.2" stroke-linecap="round"/>
+    <g class="spin3"><g stroke="var(--mpole)" stroke-width="1.8" stroke-linecap="round"><line x1="32" y1="10" x2="32" y2="2"/><line x1="32" y1="10" x2="38.9" y2="14"/><line x1="32" y1="10" x2="25.1" y2="14"/></g>
+      <g fill="var(--mcup)"><circle cx="32" cy="2.2" r="2.6"/><circle cx="38.9" cy="14" r="2.6"/><circle cx="25.1" cy="14" r="2.6"/></g></g>
+    <circle cx="32" cy="10" r="1.9" fill="var(--mpole)"/>
+    <path d="M15 54h34a11 11 0 0 0 1.6-21.9A15.5 15.5 0 0 0 20.6 29.4 12.4 12.4 0 0 0 15 54z" fill="url(#mgc)" stroke="var(--mline)" stroke-width="1.4"/>
+    <g class="blink" fill="var(--mink)"><ellipse cx="27" cy="39.5" rx="2.4" ry="3"/><ellipse cx="38" cy="39.5" rx="2.4" ry="3"/></g>
+    <circle cx="27.8" cy="38.4" r=".8" fill="#fff"/><circle cx="38.8" cy="38.4" r=".8" fill="#fff"/>
+    <g fill="#ff8fa3" opacity=".55"><ellipse cx="22.5" cy="45" rx="2.8" ry="1.7"/><ellipse cx="42.5" cy="45" rx="2.8" ry="1.7"/></g>
+    <path d="M29 45.5q3.5 3 7 0" fill="none" stroke="var(--mink)" stroke-width="1.8" stroke-linecap="round"/>
+    <path class="bolt" d="M47 50l-4 7h3.5l-2 6 6.5-8.5h-3.6l2.4-4.5z" fill="#ffd23f" stroke="#7a5200" stroke-width=".6"/>
+    <g class="flake" stroke="#7cc4ff" stroke-width="1.5" stroke-linecap="round"><line x1="52" y1="22" x2="52" y2="30"/><line x1="48.5" y1="24" x2="55.5" y2="28"/><line x1="48.5" y1="28" x2="55.5" y2="24"/></g>
+  </svg><h1>Weather Desk</h1></div>
   <div class="tctl">
     <div class="seg look" id="look" role="group" aria-label="Color theme"><button data-l="auto" title="Day colors from sunrise to sunset, night colors after">Auto</button><button data-l="day">Day</button><button data-l="night">Night</button><button data-l="winter" title="Northern lights: deep indigo with aurora colors and falling snow"><span class="ico">❄ </span>Winter</button><button data-l="severe" title="Storm sky, rain and lightning, caution-tape accents"><span class="ico">⚡ </span>Severe</button></div>
     <div class="units" role="group" aria-label="Units"><button id="uF" aria-pressed="true">°F</button><button id="uC" aria-pressed="false">°C</button></div>
