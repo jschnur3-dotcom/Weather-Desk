@@ -1656,36 +1656,36 @@ function saRender(){
   if(!sa.cfg){el.innerHTML='<p class="mute">Loading your stores…</p>';return}
   const C=sa.cfg,act=saActive(),st=saStores(),nOn=st.filter(x=>x.on).length,E=sa.edit;
   const warnedIn=f=>st.filter(x=>x.on&&f(x)&&act[x.s.id]).length;
-  let h=`<div class="sa-master"><span class="sa-dot${C.enabled===false?' off':''}"></span><div style="flex:1"><b>${C.enabled===false?'All alerts off':'All alerts on'}</b><div class="small mute">Watching ${C.regions.length} state${C.regions.length==1?'':'s'} · ${C.regions.reduce((t,r)=>t+r.districts.length,0)} counties · ${nOn} store${nOn==1?'':'s'} · checked every minute${sa.err?' · <span class="sa-err">'+esc(sa.err)+'</span>':''}</div></div>${saSw('sw','all',C.enabled!==false,'All alerts')}</div>`;
+  let h=`<div class="sa-master"><span class="sa-dot${C.enabled===false?' off':''}"></span><div style="flex:1"><b>${C.enabled===false?'All alerts off':'All alerts on'}</b><div class="small mute">Watching ${C.regions.length} region${C.regions.length==1?'':'s'} · ${C.regions.reduce((t,r)=>t+r.districts.length,0)} districts · ${nOn} store${nOn==1?'':'s'} · checked every minute${sa.err?' · <span class="sa-err">'+esc(sa.err)+'</span>':''}</div></div>${saSw('sw','all',C.enabled!==false,'All alerts')}</div>`;
   h+=`<h3>My stores</h3>`;
   C.regions.forEach((r,ri)=>{
     const ro=saOpen('r'+ri,st.filter(x=>x.ri==ri).length),rw=warnedIn(x=>x.ri==ri),rs=st.filter(x=>x.ri==ri).length;
     h+=`<div class="sa-tier"><div class="sa-row sa-reg${r.enabled===false?' off':''}"><button class="sa-caret" data-act="fold" data-p="r${ri}" aria-expanded="${ro}" aria-label="Show or hide ${esc(r.name)}">${ro?'▾':'▸'}</button>
-      <div>${E?`<div class="sa-ed"><input type="text" value="${esc(r.name)}" data-act="name" data-p="${ri}" aria-label="State name"><button class="sa-mini${sa.delAsk==String(ri)?' danger':''}" data-act="del" data-p="${ri}">${sa.delAsk==String(ri)?'Remove state?':'Remove'}</button></div>`:`<div class="n"><span class="sa-role">State</span>${esc(r.name)}</div>`}<div class="t">${r.districts.length} count${r.districts.length==1?'y':'ies'} · ${rs} store${rs==1?'':'s'}${r.enabled===false?' · state switched off':''}</div></div>
+      <div>${E?`<div class="sa-ed"><input type="text" value="${esc(r.name)}" data-act="name" data-p="${ri}" aria-label="Region name"><button class="sa-mini${sa.delAsk==String(ri)?' danger':''}" data-act="del" data-p="${ri}">${sa.delAsk==String(ri)?'Remove region?':'Remove'}</button></div>`:`<div class="n"><span class="sa-role">Regional Director</span>${esc(r.name)}</div>`}<div class="t">${r.districts.length} district${r.districts.length==1?'':'s'} · ${rs} store${rs==1?'':'s'}${r.enabled===false?' · region switched off':''}</div></div>
       ${rw?`<span class="sa-chip" style="background:#8B0000;color:#fff">${rw} store${rw>1?'s':''} alerted</span>`:'<span class="sa-ph"></span>'}${saSw('sw',ri,r.enabled!==false,r.name)}</div>`;
     if(ro){h+='<div class="sa-kids">';
       r.districts.forEach((d,di)=>{
         const p=`${ri}.${di}`,dop=saOpen('d'+p,rs),dw=warnedIn(x=>x.ri==ri&&x.di==di);
         h+=`<div class="sa-row sa-dist${d.enabled===false?' off':''}"><button class="sa-caret" data-act="fold" data-p="d${p}" aria-expanded="${dop}" aria-label="Show or hide ${esc(d.name)}">${dop?'▾':'▸'}</button>
-          <div>${E?`<div class="sa-ed"><input type="text" value="${esc(d.name)}" data-act="name" data-p="${p}" aria-label="County name"><button class="sa-mini${sa.delAsk==p?' danger':''}" data-act="del" data-p="${p}">${sa.delAsk==p?'Remove county?':'Remove'}</button></div>`:`<div class="n"><span class="sa-role d">County</span>${esc(d.name)}</div>`}<div class="t">${d.stores.length} store${d.stores.length==1?'':'s'}${d.enabled===false?' · county switched off':''}</div></div>
+          <div>${E?`<div class="sa-ed"><input type="text" value="${esc(d.name)}" data-act="name" data-p="${p}" aria-label="District name"><button class="sa-mini${sa.delAsk==p?' danger':''}" data-act="del" data-p="${p}">${sa.delAsk==p?'Remove district?':'Remove'}</button></div>`:`<div class="n"><span class="sa-role d">District</span>${esc(d.name)}</div>`}<div class="t">${d.stores.length} store${d.stores.length==1?'':'s'}${d.enabled===false?' · district switched off':''}</div></div>
           ${dw?`<span class="sa-chip" style="background:#8B0000;color:#fff">${dw} alerted</span>`:'<span class="sa-ph"></span>'}${saSw('sw',p,d.enabled!==false,d.name)}</div>`;
         if(dop){
           d.stores.forEach((s,si)=>{const q=`${p}.${si}`,on=C.enabled!==false&&r.enabled!==false&&d.enabled!==false&&s.enabled!==false;
             h+=`<div class="sa-row sa-store${on?'':' off'}"><div>${E?`<div class="sa-ed"><input type="text" value="${esc(s.id)}" data-act="sid" data-p="${q}" aria-label="Store number" style="width:6em"><input type="text" value="${esc(s.name||'')}" data-act="name" data-p="${q}" aria-label="Store name"><button class="sa-mini${sa.delAsk==q?' danger':''}" data-act="del" data-p="${q}">${sa.delAsk==q?'Remove store?':'Remove'}</button></div>`:`<div class="n">Store ${esc(s.id)}${s.name?' · '+esc(s.name):''}</div>`}
-              <div class="t">${s.place?esc(s.place)+' · ':''}${(+s.lat).toFixed(3)}, ${(+s.lon).toFixed(3)}</div></div>
+              <div class="t">${s.place?esc(s.place)+' · ':''}${s.phone?`<a href="tel:${esc(String(s.phone).replace(/[^\d+]/g,''))}">${esc(s.phone)}</a>`:`${(+s.lat).toFixed(3)}, ${(+s.lon).toFixed(3)}`}</div></div>
               ${on&&act[s.id]?saChip(act[s.id]):`<span class="sa-ok">${s.enabled===false?'Paused':on?'No alerts':'Off'}</span>`}${saSw('sw',q,s.enabled!==false,'Store '+s.id)}</div>`});
           if(E)h+=`<form class="sa-add" data-p="${p}"><input type="text" name="id" placeholder="Store #" required style="flex:0 1 7em"><input type="text" name="name" placeholder="Name"><input type="text" name="place" placeholder="Town, state or lat, lon" required><button class="sa-mini pri">Add store</button><span class="sa-err" hidden></span></form>`;
         }
       });
-      if(E)h+=`<form class="sa-add" data-p="${ri}" data-kind="district"><input type="text" name="name" placeholder="New county name" required><button class="sa-mini">Add county</button></form>`;
+      if(E)h+=`<form class="sa-add" data-p="${ri}" data-kind="district"><input type="text" name="name" placeholder="New district name" required><button class="sa-mini">Add district</button></form>`;
       h+='</div>';
     }
     h+='</div>';
   });
   if(!C.regions.length)h+='<p class="mute">No stores yet. Choose “Edit stores” to add a region, a district and stores, or import a CSV file.</p>';
-  h+=`<div class="sa-btns"><button data-act="edit"${E?' class="pri"':''}>${E?'Done editing':'Edit stores'}</button>${E?`<button data-act="addreg">+ Add state</button>`:''}<button data-act="csv">Import list (CSV)</button><input type="file" id="sa-csv" accept=".csv,text/csv" hidden>
+  h+=`<div class="sa-btns"><button data-act="edit"${E?' class="pri"':''}>${E?'Done editing':'Edit stores'}</button>${E?`<button data-act="addreg">+ Add region</button>`:''}<button data-act="csv">Import list (CSV)</button><input type="file" id="sa-csv" accept=".csv,text/csv" hidden>
     <label class="tog"><input type="checkbox" id="sa-maptog"${sa.map?' checked':''}> Show stores on radar map</label></div>
-    <p class="sa-note">Switching off a state or county silences every store in it; stores keep their own switches for when it’s turned back on.${E?' CSV columns: region (state), district (county), store, name, place (town and state, or leave place empty and give lat and lon columns).':''}</p>`;
+    <p class="sa-note">Switching off a region or district silences every store in it; stores keep their own switches for when it’s turned back on.${E?' CSV columns: region, district, store, name, place (town and state, or leave place empty and give lat and lon columns).':''}</p>`;
   // alert types
   h+=`<h3>Alert me for</h3>`;
   SA_HZ.forEach(([k,lab,col,opt])=>{const z=C.hazards[k]||{};
@@ -1758,7 +1758,7 @@ $('sa-main').addEventListener('click',async e=>{
   else if(a=='sum'){sa.cfg.summary.on=!sa.cfg.summary.on;saSave()}
   else if(a=='fold'){const n=saStores().filter(x=>'r'+x.ri==(p[0]=='r'?p:'r'+p.slice(1).split('.')[0])).length;sa.closed[p]=saOpen(p,n);store.set('wd.sa.closed',sa.closed);saRender()}
   else if(a=='edit'){sa.edit=!sa.edit;sa.delAsk='';saRender()}
-  else if(a=='addreg'){sa.cfg.regions.push({name:'New state',enabled:true,districts:[{name:'New county',enabled:true,stores:[]}]});saSave()}
+  else if(a=='addreg'){sa.cfg.regions.push({name:'New region',enabled:true,districts:[{name:'New district',enabled:true,stores:[]}]});saSave()}
   else if(a=='del'){if(sa.delAsk!==p){sa.delAsk=p;saRender();return}const k=p.split('.').map(Number);
     if(k.length==1)sa.cfg.regions.splice(k[0],1);else if(k.length==2)sa.cfg.regions[k[0]].districts.splice(k[1],1);else sa.cfg.regions[k[0]].districts[k[1]].stores.splice(k[2],1);sa.delAsk='';saSave()}
   else if(a=='csv')$('sa-csv').click();
